@@ -1182,11 +1182,11 @@ const flip = d => { const i = pages.findIndex(p => p[0] === tab), had = $("tabs"
 const ENGINE = { rvdata2: ["RPG Maker VX Ace", "#2f6fd0"], rvdata: ["RPG Maker VX", "#2a5bb0"], rxdata: ["RPG Maker XP", "#8a5a12"], rpgsave: ["RPG Maker MV", "#127a6b"], rmmzsave: ["RPG Maker MZ", "#127a6b"], save: ["Ren'Py", "#b8327a"] };
 let at = 0, tiles = [], found = { title: "", files: [] }, folders = [], inSave = false;
 const lost = new Set(), groupOf = f => [found, cur && cur.set].find(g => g && g.files.some(x => x === f || x.src && x.src === f.src)) || null; // lost：上次没读到的文件夹，读到了就去掉
-function mark(key, bad) { // key：记住的文件夹用编号，没记住的用那组存档本身
+function markLost(key, bad) { // key：记住的文件夹用编号，没记住的用那组存档本身
   if (!key || lost.has(key) === bad) return; if (bad) lost.add(key); else lost.delete(key);
   const a = document.activeElement, had = $("shelf").contains(a) || $("acts").contains(a); shelf(); if (had) focusTile();
 }
-const markFile = (f, bad) => { const g = groupOf(f); if (g && !inSave) mark(g.id || g, bad); }; // 存档页里换存档失败，可能只是少了那一份，不算文件夹读不到
+const markFile = (f, bad) => { const g = groupOf(f); if (g && !inSave) markLost(g.id || g, bad); }; // 存档页里换存档失败，可能只是少了那一份，不算文件夹读不到
 const sameFile = f => !!cur && (f === cur.file || !!f.src && f.src === cur.src);
 const titleOf = c => db && c.m ? db.title : c.from || c.name;
 const when = (ms, o = { dateStyle: "medium", timeStyle: "short" }) => new Date(ms).toLocaleString(R.lang, o);
@@ -1328,7 +1328,7 @@ async function openFolder(dir, latest, id) { // id：从记住的文件夹卡带
     say(T("正在读取「{0}」…", dir.name)); const out = await readFolder(dir), old = found, title = await take(out, dir.name); await remember(dir, title, found !== old && found);
     const s = out.filter(f => SAVE.test(f.name)).sort((a, b) => b.lastModified - a.lastModified);
     if (latest) { if (s.length) await openSave(s[0]); else say(T("「{0}」里没有找到存档。", dir.name), true); }
-  } catch (e) { say(T("读取「{0}」失败：{1}", dir.name, why(e)), true); if (unread(e)) mark(id, true); }
+  } catch (e) { say(T("读取「{0}」失败：{1}", dir.name, why(e)), true); if (unread(e)) markLost(id, true); }
 }
 
 /* ---- 刷新 ---- */

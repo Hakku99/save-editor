@@ -6,6 +6,7 @@ new Function("module", /<script id="core">([\s\S]*?)<\/script>/.exec(html)[1])(m
 for (const [, s] of html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)) new (require("vm").Script)(s); // 页面脚本不能有语法错误
 { // 中英文：界面用到的每句中文、核心抛出的每个固定错误都要有英文，占位符要一致；两段脚本不能重名
   const [core, ui] = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]); new (require("vm").Script)(core + ";" + ui.replace('"use strict";', ""));
+  const names = [...(core + "\n" + ui).matchAll(/^(?:async )?function\*? (\w+)/gm)].map(m => m[1]); assert.deepStrictEqual(names.filter((n, i) => names.indexOf(n) !== i), [], "函数重名，后面的会悄悄盖掉前面的");
   const EN = new Function("return " + /const EN = (\{[\s\S]*?\n\});/.exec(ui)[1])(), han = /[\u3000-\u9fff\uff00-\uffef]/, lit = s => new Function("return " + s)();
   const used = [...ui.matchAll(/\bT\(("(?:[^"\\]|\\.)*")/g), ...ui.matchAll(/[?:] T?\(?("(?:[^"\\]|\\.)*")\)/g), ...core.matchAll(/new Error\(("(?:[^"\\]|\\.)*")\)/g)].map(m => lit(m[1])).concat([...html.matchAll(/data-t="([^"]+)"/g)].map(m => m[1])).filter(s => han.test(s));
   assert(used.length > 150); assert.deepStrictEqual([...new Set(used)].filter(s => !(s in EN)), [], "缺少英文");
