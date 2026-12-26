@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- 禁止一切网络连接：存档不可能离开这台电脑。图片只允许内嵌的 data: -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
-<title>存档修改器</title>
+<title>Save Editor 存档修改器 - RPG Maker / Ren'Py</title>
+<meta name="description" content="免费的单机游戏存档修改器，支持 RPG Maker XP / VX / VX Ace / MV / MZ 和 Ren'Py，存档只在你的电脑上处理。Free save editor for RPG Maker and Ren'Py games. Saves never leave your computer.">
+<link rel="icon" type="image/png" sizes="56x56" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAYAAACohjseAAAEZklEQVR42t2avYpUQRCF28lMRGFfZBMRzDQRUQTBTCP1BUTRdDFYYQPfwMRIEXwAswUTE8FQMBaMNDJQHDkDZzlTt6pv/80sTFDszv2prq+qurpu35vOPHq/3GVJi0uHOwt3Ye/eMn1YPF/uIiTgwLYC3DVIsJAr/Xrx7OTHrsGBbQVIGR3F84v9WRkNd3zlzlKZ1gAhB/uHW4MbDcqoZQFHRJJGw5slMgISRcVjmQB+vf+wK0VqwEaDFgG2Rg8etAb/fPe4SOx90NXq4CxgT0q2gOVAWx1tIVNv5Fi5esAi2NZ0Vcg0Ii1p0EhA6rx29moXZOqBU2PeXrw5HJDSMydTy403Lt+eGIF02hRgD2Tqjdy2ACEt2ZZqQ/77+PWpAP77/nEltZCpBo6DeHDbAqyFLAb89urlGiD/ovM5OndrDdBzgj2O+3LnrQ4FrEnXVBK5nGcBhkE9QAsxBxhdG8kQwJwhWBrUs3YtzC0dI9ZN6OgCnDOiB3DUugk9TYBPHjydKNNoYt4pnE3TOQjcPwqyGpBtTgSI9glAWDLwP6UW0qu8bM8o6tQoo3Kpmjw4zyhVzsG1smoUER29NgdojdZ7+Zs6ABtBRj1r8p4MckUBRjFakSgUMiHSCYMtpAW0x3N1wYNM9rkuqppUnANT0SyI0pRFCoZRP0DmKrc3fXhvCIjo5eAYiVJAhYyM0iqszp2rvrnzNoqJcLm5QkBvzpVCwrsW0i4zLDrsjiKHR2msaT8BzPWS9FoEgWqqf61o5HUOedfDQDibxYXOtYARpAvoVTNPoXpaxR6fi2p0XaTPNvO2UnsBIWTSPUzvYqSl9ps50SjUpjLvQVTnxuE1uZrBa4sBa6QWjlI71tyGVREgK1PNwJgztXC4p9aRwwBVKTuY0VGk7pxOO25VikYeYVWy+f/3z4+VRIa0pmdOr52fUaHhuRUgy7EFZL9pDc8BUimO1wJSl9XLJYOAXhGyazhtgSR6wVvovcjo4CzH9ncPoNULu1SvBxg1AmuAuXBT1Ltc/Old/u4FVD2eXnWEZzO7IM7FVLKFkAOEQCmq4EhA2pQDLNkpSKXbAjACnuEA+B8GcF5AegGpm20c92BVrxabakA9aUswnwHVEECqIa1wHiT1sorzHJcUL+NwzKZt8taP6CneGvL505eTaot3+z1wVrdWcYWzgGojU3wCyGjZ93zaxSsg371x4BFgESiE43mbW7RRX8IquAuoCjTk2GlTQJXRgN4YbOfsphWreTEgIfV/KokG3gagZxMLkH2FPguo/ZxtpDcNNwdpxfv4oRmw1sg31+82nYt2DjYO2BIxgHjS8sRRDciD3DWL5qEea3laGJGumG8lNipLir5Myn2xdBqQkT22glo7Ezv21k+vop20UeJVydJMmzzwlkTPUwQPjoyoPmTX2OHVjiGAVmBg6c4aMoAfAZYUkGpAtjr62qoHbhNSag/TWd9EJe3pSvJd4bAjTskZiA9VS46pWN01UdRm+z+ymIA3/losZAAAAABJRU5ErkJggg==">
 <style>
 /* 1rem = 10 个美术像素（见 layout()），所以 .1rem 就是画面上的一个像素 */
 html{scroll-padding:17rem 0 calc(var(--bar,4rem) + 1rem)}
@@ -102,7 +104,7 @@ body.over::after{content:"";position:fixed;inset:.4rem;border:.4rem dashed var(-
 <body>
 <canvas id="wave" aria-hidden="true"></canvas>
 <main id="home">
-  <header class="wrap top"><span class="me cut" id="me" aria-hidden="true"></span><div class="grow"><h1 data-t="存档修改器"></h1><div class="guide"><p data-t="把存档拖到这里，格式会自动识别。支持 RPG Maker XP / VX / VX Ace / MV / MZ、Ren'Py（.save）、JSON 和文本存档。"></p><p data-t="想看到物品、变量等的游戏内名称，把游戏文件夹（或 Game.rgss3a）也拖进来。读过一次就会记住，下次可以直接打开最新存档。"></p></div></div><span class="num" id="clock"></span></header>
+  <header class="wrap top"><span class="me cut" id="me" aria-hidden="true"></span><div class="grow"><h1 data-t="存档修改器">存档修改器</h1><div class="guide"><p data-t="把存档拖到这里，格式会自动识别。支持 RPG Maker XP / VX / VX Ace / MV / MZ、Ren'Py（.save）、JSON 和文本存档。">把存档拖到这里，格式会自动识别。支持 RPG Maker XP / VX / VX Ace / MV / MZ、Ren'Py（.save）、JSON 和文本存档。</p><p data-t="想看到物品、变量等的游戏内名称，把游戏文件夹（或 Game.rgss3a）也拖进来。读过一次就会记住，下次可以直接打开最新存档。">想看到物品、变量等的游戏内名称，把游戏文件夹（或 Game.rgss3a）也拖进来。读过一次就会记住，下次可以直接打开最新存档。</p></div></div><span class="num" id="clock"></span></header>
   <div class="wrap title"><h2 id="gname"></h2><div id="ginfo"></div><div id="acts" class="row"></div></div>
   <div id="shelf" role="group"></div>
   <nav class="dock" id="dock"></nav>
@@ -750,7 +752,7 @@ const EN = {
   "这是新版 Ren'Py 的 persistent（全局数据），带有签名，改过之后游戏会忽略它，所以不支持修改。普通的 .save 存档可以修改。": "This is a signed persistent file (global data) from a newer Ren'Py. The game ignores it once edited, so it can't be changed here. Ordinary .save files can.",
   "识别出是「{0}」，这个版本还不支持修改": "Recognised as {0}. This version can't edit it yet.", "认不出这个格式，可能是加密或引擎专用的二进制存档": "This format isn't recognised. It may be encrypted, or a binary format specific to one engine.", "文件是空的": "The file is empty", "嵌套层数太多": "Too many nested layers", "不是 Ruby Marshal 4.8 数据": "This isn't Ruby Marshal 4.8 data", "存档数据不完整": "The save data is incomplete", "无法识别的符号": "Unrecognised symbol", "不支持的 Ruby 数据类型 {0}": "Unsupported Ruby data type {0}", "不是 JSON 对象": "This isn't a JSON object", "Python 数据不完整": "The Python data is incomplete", "Python 数据损坏": "The Python data is damaged", "Python 序列化版本太新": "This Python pickle version is too new", "不支持的 Python 数据指令 0x{0}": "Unsupported Python data instruction 0x{0}", "ZIP 文件不完整": "The ZIP file is incomplete", "ZIP 目录损坏": "The ZIP directory is damaged", "ZIP 文件损坏或太大": "The ZIP file is damaged or too large", "存档里的 {0} 损坏": "{0} in the save is damaged", "这是 ZIP 文件，但不是 Ren'Py 存档": "This is a ZIP file, but not a Ren'Py save", "Ren'Py 存档结构和预期不同": "This Ren'Py save isn't laid out as expected", "不是 RPG Maker 资源包": "This isn't an RPG Maker archive", "资源包目录损坏": "The archive's directory is damaged"
 };
-let lang = keep("lang") || "zh";
+let lang = keep("lang") || (/^zh/i.test(navigator.language) ? "zh" : "en");
 const T = (s, ...a) => (lang === "zh" ? s : EN[s] ?? s).replace(/\{(\d)\}/g, (m, i) => a[i]);
 const PATTERNS = Object.keys(EN).filter(k => k.includes("{0}")).map(k => [new RegExp("^" + k.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/\{\d\}/g, "(.*)") + "$", "s"), k]);
 function tr(s) { // 翻译解析核心给出的格式名称和错误，它们已经填好了内容
@@ -1121,7 +1123,7 @@ function dock() {
     el("a", { href: "https://ko-fi.com/hakku99", target: "_blank", rel: "noopener noreferrer", title: "ko-fi.com/hakku99" }, el("span", { className: "cut" }, glyph("cup")), T("请我喝咖啡")), h);
 }
 function words(light) { // 换语言或主题后重写固定文字；light 时存档页内容不用重建
-  R.lang = lang === "zh" ? "zh-CN" : "en"; document.title = T("存档修改器"); for (const e of document.querySelectorAll("[data-t]")) e.textContent = T(e.dataset.t); dock(); 
+  R.lang = lang === "zh" ? "zh-CN" : "en"; for (const e of document.querySelectorAll("[data-t]")) e.textContent = T(e.dataset.t); dock(); 
   for (const [id, g, label, f] of [["lang2", "lang", other(), relang], ["theme2", R.classList.contains("dark") ? "sun" : "moon", themeWord(), retheme]]) { const b = $(id); b.replaceChildren(glyph(g)); b.title = label; b.setAttribute("aria-label", label); b.onclick = () => { f(); beep("ok"); }; }
   const k = (keys, w, f) => el(f ? "button" : "span", f ? { tabIndex: -1, onclick: f } : { className: "kb" }, el("span", { className: "key" }, keys), " " + w); $("keys").replaceChildren(k("↑↓←→", T("移动")), k("Enter", inSave ? T("确定") : T("打开")), ...(inSave ? [k("Esc", T("主界面"), home), el("button", { className: "btn main cut", onclick: () => $("export").click() }, T("导出存档"))] : []));
   if (light) return; if (cur) render(); shelf();
