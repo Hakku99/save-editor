@@ -1186,7 +1186,8 @@ function shelf(to) { // to：要选中的游戏（或单独打开的存档）
   $("shelf").replaceChildren(...tiles.map((t, i) => el("button", { className: "tile", "aria-label": t.add ? more : [t.title, t.small].join(" "), onfocus: () => { if (at !== i) pick(i); }, onpointermove: () => { if (at !== i) pick(i); }, onclick: e => { pick(i, true); if (!t.add) { const b = e.currentTarget; b.classList.add("go"); setTimeout(() => b.classList.remove("go"), 700); beep("launch"); } t.open(); } }, t.add ? el("span", { className: "cart add cut" }, el("span", { className: "num" }, "+"), more) : cart(t)))); pick(at, true);
 }
 const focusTile = () => { const b = $("shelf").children[at]; if (b && !inSave) { b.focus(); scrollTo(0, 0); } }; // 聚焦会让手机页面往下滚，切掉头像
-const relang = () => { lang = lang === "zh" ? "en" : "zh"; keep("lang", lang); say(""); words(); }, retheme = () => { keep("theme", R.classList.toggle("dark") ? "dark" : "light"); paint(); words(true); };
+const hello = () => say(T("存档只在这台电脑上处理，不会上传。")); // 底栏的默认文字；换语言后旧消息没法翻译，也换回这句
+const relang = () => { lang = lang === "zh" ? "en" : "zh"; keep("lang", lang); hello(); words(); }, retheme = () => { keep("theme", R.classList.toggle("dark") ? "dark" : "light"); paint(); words(true); };
 const themeWord = () => R.classList.contains("dark") ? T("白色模式") : T("深色模式"), other = () => lang === "zh" ? "English" : "中文";
 const songWord = () => music.song ? T("音乐 开") : T("音乐 关");
 async function pickSong() {
@@ -1223,7 +1224,7 @@ const go = to => busy = busy.then(async () => { // 波浪涨满屏幕，换好�
   inSave = to; $("home").hidden = to; $("save").hidden = !to; scrollTo(0, 0); words(true); level = to ? .13 : .3; if (to) $("tab-" + tab).focus(); else { shelf(cur && (cur.set || cur)); focusTile(); }
   if (!calm) { await new Promise(r => setTimeout(r, 380)); R.classList.remove("trans"); }
 });
-const home = () => { if (!inSave) return; if (document.activeElement) document.activeElement.blur(); /* 先让正在输入的数值生效 */ beep("back"); say(""); go(false); }, resume = () => go(true);
+const home = () => { if (!inSave) return; if (document.activeElement) document.activeElement.blur(); /* 先让正在输入的数值生效 */ beep("back"); hello(); go(false); }, resume = () => go(true);
 
 /* ---- 主流程 ---- */
 function pickDb() { // 版本号一致就自动对上；否则不猜，免得显示错误的名称
@@ -1409,7 +1410,7 @@ const layout = () => { const d = devicePixelRatio || 1; const k = Math.max(1, Ma
 const clock = () => { $("clock").textContent = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); };
 
 const saved = keep("theme"); R.classList.toggle("dark", saved ? saved === "dark" : matchMedia("(prefers-color-scheme:dark)").matches);
-$("me").append(img("face0")); layout(); paint(); words(); clock(); setInterval(clock, 5000); addEventListener("resize", layout); new ResizeObserver(([e]) => R.style.setProperty("--bar", e.target.offsetHeight + "px")).observe(document.querySelector(".bar")); say(T("存档只在这台电脑上处理，不会上传。")); drawRecent().then(focusTile);
+$("me").append(img("face0")); layout(); paint(); words(); clock(); setInterval(clock, 5000); addEventListener("resize", layout); new ResizeObserver(([e]) => R.style.setProperty("--bar", e.target.offsetHeight + "px")).observe(document.querySelector(".bar")); hello(); drawRecent().then(focusTile);
 </script>
 </body>
 </html>
