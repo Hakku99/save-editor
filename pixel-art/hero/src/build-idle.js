@@ -9,4 +9,5 @@ const url=f=>"data:image/png;base64,"+fs.readFileSync(A+f).toString("base64");
 let h=fs.readFileSync(D+"index.html","utf8");const m=h.match(/^const ART = (\{.*\});?\r?$/m),art=JSON.parse(m[1]);
 console.log(uniq.length,seq.join(),"old",art.spr.map(a=>a.slice(1)),art.face.map(a=>a.slice(1)),Object.keys(art),"KB",fs.statSync(A+"hero.png").size>>10);
 art.spr=[[url("hero.png"),st.w,H,uniq.length,seq],[url("hero-happy.png"),W,H]];art.face=[[url("face-calm.png"),56,56],[url("face-happy.png"),56,56]];
-h=h.replace(m[1],()=>JSON.stringify(art));fs.writeFileSync(D+"index.html",h);
+h=h.replace(m[1],()=>JSON.stringify(art)).replace(/(<link rel="icon"[^>]*href=")[^"]*/,(_,a)=>a+art.face[0][0]); // 网站图标用同一张头像
+fs.writeFileSync(D+"index.html",h);
