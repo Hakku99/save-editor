@@ -13,6 +13,11 @@ for (const [, s] of html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)) new (re
   const bare = ui.replace(/const EN = \{[\s\S]*?\n\};/, "").replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\s)\/\/.*/gm, "").replace(/\bT\("(?:[^"\\]|\\.)*"/g, "T("); // 剩下的中文只能是交给 T() 的对照表
   assert.deepStrictEqual([...bare.matchAll(/"((?:[^"\\\n]|\\.)*)"/g)].map(m => m[1]).filter(s => han.test(s) && !(s in EN) && !["中文", "：", "，", "「", "」 "].includes(s)), [], "没有翻译的文字");
 }
+{ // 背景音乐：每小节一样长，和弦、分解和弦、低音、鼓都对得上，音名都合法
+  const SONGS = new Function("return " + /const SONGS = (\{[\s\S]*?\n\});/.exec(html)[1])();
+  for (const [k, s] of Object.entries(SONGS)) { const bars = s.tune.split("|").map(b => b.split(" ")), n = bars[0].length;
+    assert(bars.every(b => b.length === n && b.every(c => /^([A-G]#?\d|-|\.)$/.test(c))), k); assert.strictEqual(s.chords.split(" ").length, bars.length, k); for (const p of [s.arp, s.bass, s.drum || s.arp]) assert.strictEqual(p.length, n, k); }
+}
 const C = mod.exports, eq = (a, b) => assert(Buffer.from(a).equals(Buffer.from(b)));
 
 (async () => {

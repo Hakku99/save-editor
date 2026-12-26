@@ -32,6 +32,7 @@
 - 一个游戏有几份存档时，可以在存档页直接切换
 - 从游戏文件夹打开的存档，在游戏又存档后可以刷新，并保留你的修改
 - 中文 / 英文，白色 / 深色模式，音效开关，键盘操作
+- 三首原创 8-bit 背景音乐，默认关闭，离开页面时自动暂停
 - 主界面有一位小助手，点她会给提示，还会唱歌、跳舞、打盹（窗口较窄时不显示）
 
 ### 注意
@@ -70,6 +71,7 @@ An offline save editor for single-player games. The whole tool is one `index.htm
 - When a game has several saves, switch between them on the save page
 - If you opened the save from the game folder, you can reload it after the game saves again and keep your edits
 - Chinese / English, light / dark mode, sound on / off, keyboard controls
+- Three original 8-bit background tunes, off by default and paused while you are away from the page
 - A helper on the home screen gives tips when clicked, and sings, dances and naps (hidden in narrow windows)
 
 ### Good to know

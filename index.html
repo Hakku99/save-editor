@@ -43,7 +43,7 @@ a{color:inherit;text-decoration:none}
 .lab{flex:1;background:#fdfdf8;color:#23263a;padding:.6rem .7rem .5rem;display:flex;flex-direction:column;overflow:hidden}.lab b{font:1.6rem/1.15 px16,"Microsoft YaHei",sans-serif}.lab .num{margin-top:auto;font-size:3.6rem;line-height:.8;color:var(--c)}
 .lab .glyph{margin-top:auto;width:3.2rem;height:3.2rem;color:var(--c)}.lab b{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;flex:none}.cart small{font-size:1.2rem;line-height:1.2;margin-top:.5rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tile.go .cart{transform:translateY(2.4rem)}
 .cart.add{background:var(--win);color:var(--dim);border:.2rem dashed var(--line);align-items:center;justify-content:center;gap:1rem;padding:0;text-align:center}.cart.add::before{content:none}.cart.add .num{font-size:4.8rem;line-height:1}
-.dock{display:flex;flex-wrap:wrap;justify-content:center;gap:1rem;margin:.6rem auto auto;padding:0 max(0px,68rem - min(100vw - 4rem,1120px)) 1.6rem 0;/* 右边给小助手让位 */position:relative;width:100%}
+.dock{display:flex;flex-wrap:wrap;justify-content:center;gap:1rem;margin:.6rem auto auto;padding:0 max(0px,78rem - min(100vw - 4rem,1120px)) 1.6rem 0;/* 右边给小助手让位 */position:relative;width:100%}
 .dock>:not(#hero){display:grid;justify-items:center;gap:.4rem;min-width:6.4rem}.dock .cut{--n:.4rem;background:var(--win);color:var(--blue);padding:1rem;box-shadow:inset 0 0 0 .2rem var(--line)}.dock>:not(#hero):hover .cut,.dock>:not(#hero):focus .cut{background:var(--blue);color:var(--on);box-shadow:none}
 #hero{position:absolute;right:max(2rem,calc(50vw - 580px + 2rem));bottom:0}.fig{display:block;position:relative;transform-origin:50% 100%}.fig .a-spr1{position:absolute;left:0;bottom:0;opacity:0}#hero.cheer .a-spr1,#hero:hover .a-spr2{opacity:1}#hero.cheer .a-spr0,#hero.cheer .a-spr2,#hero:hover .a-spr0,#hero.act .fig>:not(.act){opacity:0}.fig .act,.fig .a-spr2{position:absolute;left:50%;bottom:0;translate:-50%}.fig .a-spr2{opacity:0}#hero:not(:hover) .a-spr2{animation:none}.cheer .fig{animation:jump .44s steps(5) 2}@keyframes jump{50%{transform:translateY(-1.6rem)}}
 .bubble{position:absolute;right:20%;bottom:calc(100% + .4rem);width:max-content;max-width:20rem;text-align:left;background:var(--win);border:.2rem solid var(--ink);padding:.4rem .8rem;z-index:3}
@@ -112,7 +112,7 @@ body.over::after{content:"";position:fixed;inset:.4rem;border:.4rem dashed var(-
 <main id="save" class="wrap" hidden>
   <div id="stick">
     <header class="head"><span id="mini" aria-hidden="true"></span><div class="grow"><h1 id="sname"></h1><div class="meta"><label id="files"><span data-t="存档文件"></span> <select id="slot"></select></label><span id="fname"></span><span id="finfo"></span><span class="unsaved" id="state"></span><label id="src"><span data-t="名称来源"></span> <select id="game"></select></label></div></div>
-    <button class="btn pic cut" id="lang2"></button><button class="btn pic cut" id="theme2"></button><button class="btn cut" id="reset" data-t="还原"></button><button class="btn cut" id="refresh" data-t="刷新存档"></button><button class="btn main cut" id="export" data-t="导出存档"></button></header>
+    <button class="btn pic cut" id="music2"></button><button class="btn pic cut" id="lang2"></button><button class="btn pic cut" id="theme2"></button><button class="btn cut" id="reset" data-t="还原"></button><button class="btn cut" id="refresh" data-t="刷新存档"></button><button class="btn main cut" id="export" data-t="导出存档"></button></header>
     <div id="newer" class="warn row" role="status" hidden><span class="grow" data-t="游戏里的存档已经更新了。"></span><button class="btn cut" id="refresh2" data-t="载入最新存档"></button></div>
     <div class="pages"><button class="key" id="prev" tabindex="-1">Q</button><div role="tablist" id="tabs"></div><button class="key" id="next" tabindex="-1">E</button></div>
   </div>
@@ -716,7 +716,7 @@ const keep = (k, v) => { try { if (v === undefined) return localStorage.getItem(
 /* ---- 中英文：中文原文就是键，英文在这张表里。{0} {1} 是要填的内容 ---- */
 const EN = {
   // 固定文字
-  "存档修改器": "Save Editor", "名称来源": "Names from", "还原": "Reset", "刷新存档": "Reload save", "导出存档": "Export save", "游戏里的存档已经更新了。": "The game has written a newer save.", "载入最新存档": "Load newest save", "移动": "Move", "确定": "Select", "打开": "Open", "主界面": "Home", "白色模式": "Light mode", "深色模式": "Dark mode", "音效 开": "Sound on", "音效 关": "Sound off", "选择存档": "Choose a save", "选择游戏文件夹": "Game folder",
+  "存档修改器": "Save Editor", "名称来源": "Names from", "还原": "Reset", "刷新存档": "Reload save", "导出存档": "Export save", "游戏里的存档已经更新了。": "The game has written a newer save.", "载入最新存档": "Load newest save", "移动": "Move", "确定": "Select", "打开": "Open", "主界面": "Home", "白色模式": "Light mode", "深色模式": "Dark mode", "音效 开": "Sound on", "音乐 开": "Music on", "音乐 关": "Music off", "背景音乐": "Background music", "关闭": "Off", "午后存档点": "Afternoon Save Point", "启程": "Setting Out", "月光窗边": "Moonlit Window", "音效 关": "Sound off", "选择存档": "Choose a save", "选择游戏文件夹": "Game folder",
   "和小助手说话": "Talk to the helper", "动手之前，先备份原存档哦。": "Back up your original save first!", "给我看看游戏文件夹，我就能认出物品的名字。": "Show me the game folder and I can read the item names.", "改过的地方会变成绿色，想反悔就点「撤销」。": "Edited values turn green. Changed your mind? Press Undo.", "点一张卡带，或把存档拖进来吧。": "Pick a cartridge, or drop a save here.",
   "存档": "Saves", "请我喝咖啡": "Buy me a coffee", "点这里选择存档文件，或直接把它拖进来。": "Click to choose a save file, or drop one here.", "打开存档": "Open a save", "打开其他存档": "Open another save", "最新存档": "Newest save", "最新的存档": "Newest", "记住的文件夹": "Remembered folder", "上次打开：{0}": "Last opened: {0}", "存档文件": "Save file", "{0} 个存档": "Saves: {0}", "想改别的存档，在上方「存档文件」里选。": "To edit another save, pick it under Save file above.", "忘记这个文件夹": "Forget this folder", "{0} 名角色": "Characters: {0}",
   "把存档拖到这里，格式会自动识别。支持 RPG Maker XP / VX / VX Ace / MV / MZ、Ren'Py（.save）、JSON 和文本存档。": "Drop a save here and its format is detected for you. Works with RPG Maker XP / VX / VX Ace / MV / MZ, Ren'Py (.save), JSON and text saves.", "想看到物品、变量等的游戏内名称，把游戏文件夹（或 Game.rgss3a）也拖进来。读过一次就会记住，下次可以直接打开最新存档。": "To see the in-game names of items and variables, drop the game folder (or Game.rgss3a) too. It is remembered, so next time you can open the newest save directly.",
@@ -827,6 +827,7 @@ const GLYPH = {
   mute: ["................", ".......##.......", "......###.......", ".....####.......", ".########.......", ".########.#...#.", ".########.##.##.", ".########..###..", ".########..###..", ".########.##.##.", ".########.#...#.", ".########.......", ".....####.......", "......###.......", ".......##.......", "................"],
   cup: ["................", "................", ".###########....", ".#############..", ".###########.##.", ".##..#..####..#.", ".#.......###..#.", ".#.......###..#.", ".##.....####.##.", ".###...########.", ".####.#######...", ".###########....", "..#########.....", "................", ".############...", "................"],
   lang: ["................", "...##...........", ".########.......", "......##........", "..##.##.........", "...###..........", "..##.##.........", ".##...##..##....", ".........####...", ".........#..#...", "........##..##..", "........######..", "........##..##..", ".......##....##.", ".......##....##.", "................"],
+  note: ["................", ".....##########.", ".....##########.", ".....##########.", ".....##......##.", ".....##......##.", ".....##......##.", ".....##......##.", ".....##......##.", ".....##......##.", "..#####...#####.", ".######..######.", ".######..######.", ".#####...#####..", "..###.....###...", "................"],
   sun: [".......##.......", ".......##.......", "..##........##..", "..##..####..##..", "....########....", "....########....", "...##########...", "##.##########.##", "##.##########.##", "...##########...", "....########....", "....########....", "..##..####..##..", "..##........##..", ".......##.......", ".......##......."],
   moon: ["................", ".....####.......", "...####.........", "..####......#...", "..###......###..", ".####.......#...", ".####...........", ".####...........", ".#####..........", ".######.....##..", "..############..", "..############..", "...##########...", ".....######.....", "................", "................"] };
 const glyph = k => { const c = el("canvas", { width: 16, height: 16 }), x = c.getContext("2d"), e = el("i", { className: "glyph" }); GLYPH[k].forEach((s, y) => [...s].forEach((p, i) => p === "#" && x.fillRect(i, y, 1, 1))); e.style.maskImage = `url(${c.toDataURL()})`; return e; };
@@ -835,7 +836,77 @@ const glyph = k => { const c = el("canvas", { width: 16, height: 16 }), x = c.ge
 let audio, mute = keep("mute") === "1";
 const TUNE = { move: [[1200, .025]], ok: [[880, .04], [1320, .06]], bad: [[196, .09], [147, .14]], up: [[523, .07], [659, .07], [784, .07], [1047, .2]], coin: [[988, .06], [1319, .22]], heal: [[659, .06], [880, .06], [1175, .06], [1568, .16]], launch: [[392, .06], [587, .06], [784, .06], [1175, .2]], back: [[784, .05], [523, .09]], sing: [[659, .16], [784, .16], [880, .3], [784, .16], [659, .16], [587, .3], [659, .16], [784, .4]], dance: [[523, .1], [659, .1], [784, .1], [659, .1], [880, .1], [784, .22]], sway: [[392, .18], [523, .18], [392, .18], [587, .3]], save: [[523, .1], [784, .1], [1047, .1], [1319, .1], [1568, .32]] };
 function beep(name) { if (mute || !audio) return; let at = audio.currentTime; for (const [f, d] of TUNE[name]) { const o = audio.createOscillator(), g = audio.createGain(); o.type = "square"; o.frequency.value = f; g.gain.setValueAtTime(name === "move" ? .012 : .035, at); g.gain.exponentialRampToValueAtTime(.0005, at + d); o.connect(g).connect(audio.destination); o.start(at); o.stop(at + d); at += d * .85; } }
-for (const e of ["pointerdown", "keydown"]) addEventListener(e, () => { audio ||= new AudioContext(); }, { once: true });
+for (const e of ["pointerdown", "keydown", "click"]) addEventListener(e, () => { audio ||= new AudioContext(); music.wake(); }, { once: true });
+
+/* ---- 背景音乐：同样现场合成，默认关闭 ---- */
+/* 每小节用 | 隔开，每个记号是一个八分音符：音名 = 起音，- = 延续，. = 休止。
+   chords 每小节一个和弦；arp 是分解和弦的走法（0 根音 1 三音 2 五音 3 高八度根音）；drum：k 底鼓 h 踩镲 s 军鼓 */
+const SONGS = {
+  calm: { name: "午后存档点", bpm: 84, level: 1, lead: .125, arp: "0.1.2.1.", bass: "0---2---", drum: "k.h.k.h.",
+    chords: "C Am F G C Em F G F G Em Am F G C C",
+    tune: "E5 - G5 - E5 D5 C5 -|A4 - C5 - E5 - - .|F5 - E5 - C5 - A4 -|D5 - - B4 D5 - - .|E5 - G5 - C6 B5 G5 -|G5 - E5 - B4 - - .|A4 - C5 - F5 E5 C5 -|D5 - - - G4 - B4 -|" +
+      "A5 - - G5 F5 - C5 -|B5 - - A5 G5 - D5 -|G5 - - F5 E5 - B4 -|C5 - E5 - A5 - - .|A5 - G5 - F5 - A4 -|G5 - F5 - D5 - B4 -|C5 - - E5 G5 - E5 -|C5 - - - - . . ." },
+  quest: { name: "启程", bpm: 120, level: .8, lead: .25, arp: "01210121", bass: "0-0-2-0-", drum: "k.hhs.h.",
+    chords: "D A Bm G D A G A Bm G D A G A D D",
+    tune: "D5 - F#5 A5 - F#5 D5 -|E5 - - C#5 A4 - C#5 E5|F#5 - D5 B4 - D5 F#5 -|G5 - F#5 - D5 - B4 -|A5 - - F#5 D5 - F#5 A5|C#6 - - A5 E5 - - .|B5 - A5 G5 - D5 G5 -|A5 - - - E5 - C#5 .|" +
+      "B5 - F#5 - D5 - F#5 -|B5 - G5 - D5 - G5 -|A5 - - F#5 A5 - D6 -|C#6 - B5 - A5 - - .|G5 - B5 - D6 - B5 G5|A5 - C#6 - E6 - C#6 A5|D6 - - A5 F#5 - A5 -|D5 - - - . . A4 C#5" },
+  night: { name: "月光窗边", bpm: 76, level: 1.07, lead: .5, arp: "012321", bass: "0-----", drum: "",
+    chords: "Am F C G Am F Dm E F G Em Am Dm F E E",
+    tune: "A4 - C5 - E5 -|F5 - - E5 C5 -|G5 - E5 - C5 -|D5 - - - B4 -|C5 - E5 - A5 -|A5 - - G5 F5 -|F5 - D5 - A4 -|B4 - - - G#4 -|" +
+      "A5 - - C6 A5 -|B5 - - G5 D5 -|G5 - - E5 B4 -|C5 - - - A4 -|D5 - F5 - A5 -|C6 - A5 - F5 -|E5 - - G#5 B5 -|E5 - - - . ." },
+};
+const music = (() => {
+  let ac, on = null; const saved = keep("song"), self = { song: SONGS[saved] ? saved : "" };
+  const SEMI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  const midi = n => { const [, l, s, o] = /^([A-G])(#?)(\d)$/.exec(n); return SEMI[l] + (s ? 1 : 0) + 12 * (+o + 1); };
+  const hz = m => 440 * 2 ** ((m - 69) / 12);
+  const triad = c => { const [, l, s, m] = /^([A-G])(#?)(m?)$/.exec(c), r = SEMI[l] + (s ? 1 : 0); return [r, r + (m ? 3 : 4), r + 7, r + 12]; };
+
+  /* 乐谱 → 事件 [开始秒, 乐器, 音高, 时长秒]，按时间排好 */
+  function compile(s) {
+    const st = 30 / s.bpm, bars = s.tune.split("|").map(b => b.split(" ")), n = bars[0].length, ev = [];
+    const run = (cells, inst, pitch) => cells.forEach((c, i) => { if (c === "-" || c === ".") return; let k = 1; while (cells[i + k] === "-") k++; ev.push([i * st, inst, pitch(c, i / n | 0), k * st]); });
+    const chords = s.chords.split(" ").map(triad), rep = p => [...p.repeat(bars.length)];
+    run(bars.flat(), "lead", midi); run(rep(s.arp), "arp", (c, b) => 60 + chords[b][c]);
+    run(rep(s.bass), "bass", (c, b) => 36 + chords[b][c]); if (s.drum) run(rep(s.drum), "drum", c => c);
+    return { ev: ev.sort((a, b) => a[0] - b[0]), len: bars.length * n * st };
+  }
+  const pulses = new WeakMap(); // 不同占空比的方波：.125 尖、.25 亮、.5 圆
+  function pulse(ac, duty) {
+    if (!pulses.has(ac)) pulses.set(ac, {}); const m = pulses.get(ac);
+    if (!m[duty]) { const re = new Float32Array(24), im = new Float32Array(24); for (let i = 1; i < 24; i++) im[i] = 2 / (i * Math.PI) * Math.sin(i * Math.PI * duty); m[duty] = ac.createPeriodicWave(re, im); }
+    return m[duty];
+  }
+  let noise;
+  function play(ac, out, s, [, inst, p, d], at) {
+    const g = ac.createGain(); g.connect(out); let src;
+    if (inst === "drum") {
+      const [vol, cut, len] = { k: [.1, 0, .12], h: [.012, 7000, .04], s: [.028, 1800, .1] }[p];
+      if (p === "k") { src = ac.createOscillator(); src.type = "triangle"; src.frequency.setValueAtTime(140, at); src.frequency.exponentialRampToValueAtTime(45, at + len); src.connect(g); }
+      else { if (!noise) { noise = new AudioBuffer({ length: 8820, sampleRate: 44100 }); const a = noise.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; }
+        src = ac.createBufferSource(); src.buffer = noise; const f = ac.createBiquadFilter(); f.type = "highpass"; f.frequency.value = cut; src.connect(f).connect(g); }
+      g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(.0005, at + len); src.start(at); src.stop(at + len); return;
+    }
+    src = ac.createOscillator(); src.frequency.value = hz(p);
+    const vol = { lead: .05, arp: .017, bass: .09 }[inst]; if (inst === "bass") src.type = "triangle"; else src.setPeriodicWave(pulse(ac, inst === "lead" ? s.lead : .5));
+    const len = inst === "arp" ? d * .9 : d * .95; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + .012); g.gain.setTargetAtTime(vol * .45, at + .03, inst === "arp" ? .08 : .3); g.gain.setTargetAtTime(0, at + len - .03, .015);
+    src.connect(g); src.start(at); src.stop(at + len + .06);
+  }
+  const awake = () => !document.hidden && document.hasFocus();
+  self.stop = () => { if (!on) return; const { g, timer } = on; on = null; clearInterval(timer); g.gain.setTargetAtTime(0, ac.currentTime, .03); setTimeout(() => g.disconnect(), 300); };
+  self.start = () => { // 浏览器要等用户点过或按过键才准出声，所以由第一次操作来启动
+    self.stop(); const s = SONGS[self.song]; if (!s) return;
+    ac ||= new AudioContext(); if (awake()) ac.resume(); const f = ac.createBiquadFilter(), g = ac.createGain(); f.type = "lowpass"; f.frequency.value = 4200; g.gain.value = s.level * .5; f.connect(g).connect(ac.destination);
+    const { ev, len } = compile(s), t0 = ac.currentTime + .1; let i = 0, loop = 0;
+    const more = () => { for (let t; (t = t0 + loop * len + ev[i][0]) < ac.currentTime + .4;) { play(ac, f, s, ev[i], t); if (++i === ev.length) { i = 0; loop++; } } };
+    on = { g, t0, beat: 60 / s.bpm, timer: setInterval(more, 100) }; more();
+  };
+  self.wake = () => on ? awake() && ac.resume() : self.start();
+  self.set = k => { self.song = k; keep("song", k); self.start(); };
+  self.beat = () => on && ac.state === "running" ? { beat: on.beat, wait: on.beat - Math.max(0, ac.currentTime - on.t0) % on.beat } : null; // 给小助手对拍子用
+  for (const [t, e] of [[document, "visibilitychange"], [window, "blur"], [window, "focus"]]) t.addEventListener(e, () => { if (ac) awake() ? ac.resume() : ac.suspend(); }); // 离开页面就暂停，免得盖住游戏的声音
+  return self;
+})();
 const rand = (a, b) => a + Math.random() * (b - a), GOLD = ["#ffc93c", "#fff3b0", "#e8953a"], LEAF = ["#8fe388", "#e6ffd0", "#3fae5a"];
 function burst(at, colors, n = 14, up = 60) { if (calm || !at) return; const b = at.getBoundingClientRect(); for (let i = 0; i < n; i++) { const p = el("i", "bit"); p.style.cssText = `left:${b.left + scrollX + rand(.15, .85) * b.width}px;top:${b.top + scrollY + rand(.35, .9) * b.height}px;background:${colors[i % colors.length]};--x:${rand(-24, 24)}px;--y:${-rand(up * .4, up)}px;animation-delay:${rand(0, .25)}s`; document.body.append(p); setTimeout(() => p.remove(), 1200); } }
 const replay = (e, cls, ms) => { e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls); clearTimeout(e.t); if (ms) e.t = setTimeout(() => e.classList.remove(cls), ms); };
@@ -1107,24 +1178,31 @@ function shelf(to) { // to：要选中的游戏（或单独打开的存档）
 const focusTile = () => { const b = $("shelf").children[at]; if (b && !inSave) b.focus(); };
 const relang = () => { lang = lang === "zh" ? "en" : "zh"; keep("lang", lang); say(""); words(); }, retheme = () => { keep("theme", R.classList.toggle("dark") ? "dark" : "light"); paint(); words(true); };
 const themeWord = () => R.classList.contains("dark") ? T("白色模式") : T("深色模式"), other = () => lang === "zh" ? "English" : "中文";
+const songWord = () => music.song ? T("音乐 开") : T("音乐 关");
+async function pickSong() {
+  const all = ["", ...Object.keys(SONGS)], got = ask(T("背景音乐"), ...all.map(k => [(k && k === music.song ? "♪ " : "") + (k ? T(SONGS[k].name) : T("关闭")), k || "off"]));
+  $("ask").querySelectorAll("button")[all.indexOf(music.song)].focus(); const k = await got; if (!k) return;
+  music.set(k === "off" ? "" : k); words(true); (inSave ? $("music2") : $("dock").children[3]).focus();
+}
 /* 小助手的动作：点她会按顺序表演，闲着时隔一阵自己来一段 */
 const ACTS = Object.keys(ART.act); let turn = 0;
 const hush = h => { h.classList.remove("act"); const i = h.querySelector(".act"); if (i) i.remove(); };
 function act(h, asked) {
-  if (calm || !h.isConnected || !h.offsetWidth || h.querySelector(".act")) return; const k = ACTS[turn++ % ACTS.length], i = img(k);
-  i.classList.add("act"); i.onanimationend = () => hush(h); h.firstChild.append(i); h.classList.add("act"); if (asked && k !== "sit") beep(k);
+  if (calm || !h.isConnected || !h.offsetWidth || h.querySelector(".act")) return; const b = music.beat(); if (b && !asked && ACTS[turn % ACTS.length] === "sit") turn++; const k = ACTS[turn++ % ACTS.length], i = img(k);
+  if (b && k !== "sit") { const bar = b.beat * 4; i.style.animationDuration = bar * Math.max(1, Math.round(ART.act[k][4].length * .12 / bar)) + "s"; i.style.animationDelay = b.wait + "s"; } // 有音乐就踩着拍子来
+  i.classList.add("act"); i.onanimationend = () => hush(h); h.firstChild.append(i); h.classList.add("act"); if (asked && !b && k !== "sit") beep(k);
 }
-setInterval(() => { const h = $("hero"); if (h && !document.hidden && !h.matches(":hover,.cheer") && Math.random() < .5) act(h); }, 12000);
+setInterval(() => { const h = $("hero"); if (h && !document.hidden && !h.matches(":hover,.cheer") && Math.random() < (music.beat() ? .8 : .5)) act(h); }, 12000);
 function dock() {
   const d = (g, label, f, again) => el("button", { onclick: () => { f(); if (again) { beep("ok"); $("dock").children[again].focus(); } } }, el("span", { className: "cut" }, glyph(g)), label);
   const h = el("button", { id: "hero", "aria-label": T("和小助手说话") }, el("span", { className: "fig" }, img("spr0"), img("spr1"), img("spr2")));
   h.onclick = () => { const L = [T("动手之前，先备份原存档哦。"), T("给我看看游戏文件夹，我就能认出物品的名字。"), cur ? T("改过的地方会变成绿色，想反悔就点「撤销」。") : T("点一张卡带，或把存档拖进来吧。")]; h.n = ((h.n ?? -1) + 1) % L.length; const old = h.querySelector(".bubble"); if (old) old.remove(); const b = el("span", { className: "bubble", role: "status" }, L[h.n]); h.append(b); hush(h); replay(h, "cheer", 900); beep("ok"); setTimeout(() => b.remove(), 4500); clearTimeout(h.t2); h.t2 = setTimeout(() => act(h, true), 950); };
-  $("dock").replaceChildren(d("open", T("选择存档"), () => $("fSave").click()), d("folder", T("选择游戏文件夹"), pickGame), d(mute ? "mute" : "sound", mute ? T("音效 关") : T("音效 开"), () => { mute = !mute; keep("mute", mute ? "1" : "0"); dock(); }, 2), d("lang", other(), relang, 3), d(R.classList.contains("dark") ? "sun" : "moon", themeWord(), retheme, 4),
+  $("dock").replaceChildren(d("open", T("选择存档"), () => $("fSave").click()), d("folder", T("选择游戏文件夹"), pickGame), d(mute ? "mute" : "sound", mute ? T("音效 关") : T("音效 开"), () => { mute = !mute; keep("mute", mute ? "1" : "0"); dock(); }, 2), d("note", songWord(), pickSong), d("lang", other(), relang, 4), d(R.classList.contains("dark") ? "sun" : "moon", themeWord(), retheme, 5),
     el("a", { href: "https://ko-fi.com/hakku99", target: "_blank", rel: "noopener noreferrer", title: "ko-fi.com/hakku99" }, el("span", { className: "cut" }, glyph("cup")), T("请我喝咖啡")), h);
 }
 function words(light) { // 换语言或主题后重写固定文字；light 时存档页内容不用重建
   R.lang = lang === "zh" ? "zh-CN" : "en"; for (const e of document.querySelectorAll("[data-t]")) e.textContent = T(e.dataset.t); dock(); 
-  for (const [id, g, label, f] of [["lang2", "lang", other(), relang], ["theme2", R.classList.contains("dark") ? "sun" : "moon", themeWord(), retheme]]) { const b = $(id); b.replaceChildren(glyph(g)); b.title = label; b.setAttribute("aria-label", label); b.onclick = () => { f(); beep("ok"); }; }
+  for (const [id, g, label, f] of [["music2", "note", songWord(), pickSong], ["lang2", "lang", other(), relang], ["theme2", R.classList.contains("dark") ? "sun" : "moon", themeWord(), retheme]]) { const b = $(id); b.replaceChildren(glyph(g)); b.title = label; b.setAttribute("aria-label", label); b.onclick = () => { f(); beep("ok"); }; }
   const k = (keys, w, f) => el(f ? "button" : "span", f ? { tabIndex: -1, onclick: f } : { className: "kb" }, el("span", { className: "key" }, keys), " " + w); $("keys").replaceChildren(k("↑↓←→", T("移动")), k("Enter", inSave ? T("确定") : T("打开")), ...(inSave ? [k("Esc", T("主界面"), home), el("button", { className: "btn main cut", onclick: () => $("export").click() }, T("导出存档"))] : []));
   if (light) return; if (cur) render(); shelf();
 }
