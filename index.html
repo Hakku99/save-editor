@@ -15,6 +15,9 @@ html{scroll-padding:17rem 0 calc(var(--bar,4rem) + 1rem)}
 body{margin:0;background:var(--bg);color:var(--ink);font:1.2rem/1.5 px12,"Microsoft YaHei",sans-serif;-webkit-font-smoothing:none;overflow-x:clip;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 button,input,select,textarea{font:inherit;color:inherit;background:none;border:0;padding:0;border-radius:0;max-width:100%}option{background:var(--win);color:var(--ink)}button,summary{cursor:pointer}p,h1,h2{margin:0;font-weight:400}
 :focus-visible{outline:.2rem solid var(--acc);outline-offset:.1rem}
+/* 像素滚动条；触屏用系统自带的 */
+@media(hover:hover){::-webkit-scrollbar{width:.8rem;height:.8rem}::-webkit-scrollbar-track{background:var(--slot)}::-webkit-scrollbar-thumb{background:var(--line);border:.1rem solid var(--slot)}::-webkit-scrollbar-thumb:hover{background:var(--acc)}::-webkit-scrollbar-corner{background:var(--slot)}#shelf::-webkit-scrollbar-track{margin:0 max(1rem,calc(50vw - 580px + 2rem))}}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-color:var(--dim) var(--slot)}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.num{font-family:num,px12,monospace}.dim{color:var(--dim)}
 i.art{display:block;background-repeat:no-repeat;image-rendering:pixelated;flex:none}i.anim{animation:strip 1.2s steps(var(--n)) infinite}@keyframes strip{to{background-position-x:var(--w)}}
 .glyph{display:block;width:1.6rem;height:1.6rem;background:currentColor;mask-size:100% 100%;image-rendering:pixelated;flex:none}
@@ -31,20 +34,20 @@ a{color:inherit;text-decoration:none}
 /* 主界面 */
 #home{flex:1;display:flex;flex-direction:column}
 .title{margin-top:auto;padding-top:1.2rem}.title h2{font:3.2rem/1.2 px16,"Microsoft YaHei",sans-serif}#ginfo{color:var(--dim);display:flex;flex-wrap:wrap;gap:0 1.6rem;min-height:1.8rem;max-width:72rem;overflow-wrap:anywhere}#acts{min-height:2.6rem;margin-top:.6rem}.title h2{overflow-wrap:anywhere}
-#shelf{display:flex;gap:.8rem;overflow-x:auto;padding:1.2rem max(2rem,calc(50vw - 580px + 2rem)) 1.4rem;scrollbar-width:thin;scrollbar-color:var(--dim) #0000;scroll-padding:4rem}
+#shelf{display:flex;gap:.8rem;overflow-x:auto;padding:1.2rem max(2rem,calc(50vw - 580px + 2rem)) 1.4rem;scroll-padding:4rem}
 .tile{flex:none;padding:.4rem;text-align:left}.tile:focus{outline:0}.tile.on{background:var(--acc);animation:ring 1.2s steps(4) infinite alternate}@keyframes ring{to{background:var(--blue)}}
 .cart{--c:#3f6fd8;width:13.2rem;height:15.2rem;background:var(--c);display:flex;flex-direction:column;padding:0 1rem 1rem;color:#fff;transition:transform .15s steps(3)}
 .cart::before{content:"";height:1.6rem;margin:.5rem 1.6rem .6rem;background:repeating-linear-gradient(90deg,#0004 0 .2rem,#0000 0 .6rem)}
 .lab{flex:1;background:#fdfdf8;color:#23263a;padding:.6rem .7rem .5rem;display:flex;flex-direction:column;overflow:hidden}.lab b{font:1.6rem/1.15 px16,"Microsoft YaHei",sans-serif}.lab .num{margin-top:auto;font-size:3.6rem;line-height:.8;color:var(--c)}
 .lab .glyph{margin-top:auto;width:3.2rem;height:3.2rem;color:var(--c)}.lab b{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;flex:none}.cart small{font-size:1.2rem;line-height:1.2;margin-top:.5rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tile.go .cart{transform:translateY(2.4rem)}
 .cart.add{background:var(--win);color:var(--dim);border:.2rem dashed var(--line);align-items:center;justify-content:center;gap:1rem;padding:0;text-align:center}.cart.add::before{content:none}.cart.add .num{font-size:4.8rem;line-height:1}
-.dock{display:flex;flex-wrap:wrap;justify-content:center;gap:1.4rem;margin:.6rem auto auto;padding-bottom:1.6rem;position:relative;width:100%}
+.dock{display:flex;flex-wrap:wrap;justify-content:center;gap:1rem;margin:.6rem auto auto;padding:0 max(0px,68rem - min(100vw - 4rem,1120px)) 1.6rem 0;/* 右边给小助手让位 */position:relative;width:100%}
 .dock>:not(#hero){display:grid;justify-items:center;gap:.4rem;min-width:6.4rem}.dock .cut{--n:.4rem;background:var(--win);color:var(--blue);padding:1rem;box-shadow:inset 0 0 0 .2rem var(--line)}.dock>:not(#hero):hover .cut,.dock>:not(#hero):focus .cut{background:var(--blue);color:var(--on);box-shadow:none}
 #hero{position:absolute;right:max(2rem,calc(50vw - 580px + 2rem));bottom:0}.fig{display:block;position:relative;transform-origin:50% 100%}.fig i:last-child{position:absolute;left:0;bottom:0;opacity:0}.cheer .fig i:last-child,#hero:hover .fig i:last-child{opacity:1}.cheer .fig i:first-child,#hero:hover .fig i:first-child{opacity:0}.cheer .fig{animation:jump .44s steps(5) 2}@keyframes jump{50%{transform:translateY(-1.6rem)}}
 .bubble{position:absolute;right:20%;bottom:calc(100% + .4rem);width:max-content;max-width:20rem;text-align:left;background:var(--win);border:.2rem solid var(--ink);padding:.4rem .8rem;z-index:3}
 
 /* 存档界面 */
-#save{flex:1;padding-bottom:2rem}#stick{position:sticky;top:0;z-index:4;background:var(--bg)}.head{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding-top:1.2rem}.head h1{font:1.6rem/1.3 px16,"Microsoft YaHei",sans-serif}.head h1{overflow-wrap:anywhere}.meta{color:var(--dim);display:flex;flex-wrap:wrap;gap:0 1.4rem;overflow-wrap:anywhere}.meta label{display:flex;align-items:center;gap:.6rem;max-width:100%}.meta label span{flex:none}.meta select{border-bottom:.2rem solid var(--line);padding:.2rem 0;min-width:0;max-width:12rem;text-overflow:ellipsis}.meta select:hover{border-color:var(--acc)}
+#save{flex:1;padding-bottom:2rem}#stick{position:sticky;top:0;z-index:4;background:var(--bg)}.head{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding-top:1.2rem}.head h1{font:1.6rem/1.3 px16,"Microsoft YaHei",sans-serif}.head h1{overflow-wrap:anywhere}.meta{color:var(--dim);display:flex;flex-wrap:wrap;gap:0 1.4rem;overflow-wrap:anywhere}.meta label{display:flex;align-items:center;gap:.6rem;max-width:100%}.meta label span{flex:none}.meta select{border-bottom:.2rem solid var(--line);padding:.2rem 0;min-width:0;max-width:12rem;text-overflow:ellipsis}#slot{max-width:24rem;color:var(--ink)}.meta select:hover{border-color:var(--acc)}
 .warn{background:var(--gold);color:#23263a;padding:.4rem 1rem;margin-top:1rem}.warn .grow{flex:1 1 14rem}.warn .btn{--win:#fff;color:#23263a}
 .btn{background:var(--win);padding:.4rem 1rem;box-shadow:inset 0 0 0 .2rem var(--line)}.btn:hover{box-shadow:inset 0 0 0 .2rem var(--acc)}.btn:focus-visible{outline:0;box-shadow:inset 0 0 0 .2rem var(--acc)}
 .btn.pic{padding:.5rem}.unsaved:empty{display:none}.unsaved{background:var(--gold);color:#23263a;padding:0 .6rem}
@@ -83,8 +86,8 @@ dialog{background:var(--win);color:var(--ink);border:.2rem solid var(--ink);padd
 body.over::after{content:"";position:fixed;inset:.4rem;border:.4rem dashed var(--acc);pointer-events:none;z-index:9}
 /* 空间不够放下整个顶栏时，只让页签吸顶，导出按钮移到底栏 */
 @media(max-width:1199px),(max-height:700px){html{scroll-padding-top:5rem}#stick{display:contents}.pages{position:sticky;top:0;z-index:4;background:var(--bg);margin-top:.6rem;padding-top:.6rem}#export{display:none}#keys .main{display:block}#keys{margin-left:auto}.bar .wrap{flex-wrap:wrap}}
-@media(max-width:1199px){#hero{display:none}.head>.grow{flex:1 1 calc(100% - 4rem)}#msg{flex-basis:24rem}}
-@media(max-width:860px){.top{flex-wrap:wrap}.top>.grow{order:1;flex-basis:100%}#clock{margin-left:auto}#keys .kb{display:none}#keys{gap:.6rem}.title h2{font-size:1.6rem}.wrap{padding:0 1rem}.dock{gap:.4rem}dialog p{padding:1.2rem}.dock>:not(#hero){min-width:5.6rem}#shelf{padding-left:1rem;padding-right:1rem}}
+@media(max-width:1199px){#hero{display:none}.dock{padding-right:0}.head>.grow{flex:1 1 calc(100% - 4rem)}#msg{flex-basis:24rem}}
+@media(max-width:860px){.top{flex-wrap:wrap}.top>.grow{order:1;flex-basis:100%}#clock{margin-left:auto}#keys .kb{display:none}#keys{gap:.6rem;flex-wrap:wrap;justify-content:flex-end}.title h2{font-size:1.6rem}.wrap{padding-left:1rem;padding-right:1rem}.dock{gap:.4rem;padding-left:1rem;padding-right:1rem}dialog p{padding:1.2rem}.dock>:not(#hero){min-width:5.6rem}#shelf{padding-left:1rem;padding-right:1rem}}
 /* 下面按内容区的实际宽度排版：界面字号会随屏幕缩放变化，只看窗口像素不准 */
 @container(max-width:42rem){.folds,.stats,.eq{grid-column:1/-1}.face{grid-row:1/2}.actor h2{align-self:center}#view .find input[type=search]{width:100%}}
 @container(max-width:26rem){.item:not(.noicon,.full){grid-template-columns:2.6rem minmax(0,1fr) 7.4rem}.item:not(.noicon,.full):has([type=checkbox]){grid-template-columns:2.6rem minmax(0,1fr) auto}.wide .item:not(.full,:has([type=checkbox])){grid-template-columns:2.6rem minmax(0,1fr)}.wide .item>.tracked{grid-column:2}.tree details>div{margin-left:.2rem;padding-left:.8rem}}
@@ -106,7 +109,7 @@ body.over::after{content:"";position:fixed;inset:.4rem;border:.4rem dashed var(-
 </main>
 <main id="save" class="wrap" hidden>
   <div id="stick">
-    <header class="head"><span id="mini" aria-hidden="true"></span><div class="grow"><h1 id="sname"></h1><div class="meta"><span id="fname"></span><span id="finfo"></span><span class="unsaved" id="state"></span><label id="src"><span data-t="名称来源"></span> <select id="game"></select></label></div></div>
+    <header class="head"><span id="mini" aria-hidden="true"></span><div class="grow"><h1 id="sname"></h1><div class="meta"><label id="files"><span data-t="存档文件"></span> <select id="slot"></select></label><span id="fname"></span><span id="finfo"></span><span class="unsaved" id="state"></span><label id="src"><span data-t="名称来源"></span> <select id="game"></select></label></div></div>
     <button class="btn pic cut" id="lang2"></button><button class="btn pic cut" id="theme2"></button><button class="btn cut" id="reset" data-t="还原"></button><button class="btn cut" id="refresh" data-t="刷新存档"></button><button class="btn main cut" id="export" data-t="导出存档"></button></header>
     <div id="newer" class="warn row" role="status" hidden><span class="grow" data-t="游戏里的存档已经更新了。"></span><button class="btn cut" id="refresh2" data-t="载入最新存档"></button></div>
     <div class="pages"><button class="key" id="prev" tabindex="-1">Q</button><div role="tablist" id="tabs"></div><button class="key" id="next" tabindex="-1">E</button></div>
@@ -713,7 +716,7 @@ const EN = {
   // 固定文字
   "存档修改器": "Save Editor", "名称来源": "Names from", "还原": "Reset", "刷新存档": "Reload save", "导出存档": "Export save", "游戏里的存档已经更新了。": "The game has written a newer save.", "载入最新存档": "Load newest save", "移动": "Move", "确定": "Select", "打开": "Open", "主界面": "Home", "白色模式": "Light mode", "深色模式": "Dark mode", "音效 开": "Sound on", "音效 关": "Sound off", "选择存档": "Choose a save", "选择游戏文件夹": "Game folder",
   "和小助手说话": "Talk to the helper", "动手之前，先备份原存档哦。": "Back up your original save first!", "给我看看游戏文件夹，我就能认出物品的名字。": "Show me the game folder and I can read the item names.", "改过的地方会变成绿色，想反悔就点「撤销」。": "Edited values turn green. Changed your mind? Press Undo.", "点一张卡带，或把存档拖进来吧。": "Pick a cartridge, or drop a save here.",
-  "存档": "Saves", "请我喝咖啡": "Buy me a coffee", "点这里选择存档文件，或直接把它拖进来。": "Click to choose a save file, or drop one here.", "打开存档": "Open a save", "打开其他存档": "Open another save", "最新存档": "Newest save", "最新的存档": "Newest", "记住的文件夹": "Remembered folder", "上次打开：{0}": "Last opened: {0}", "列出所有存档": "List all saves", "忘记这个文件夹": "Forget this folder", "{0} 名角色": "Characters: {0}",
+  "存档": "Saves", "请我喝咖啡": "Buy me a coffee", "点这里选择存档文件，或直接把它拖进来。": "Click to choose a save file, or drop one here.", "打开存档": "Open a save", "打开其他存档": "Open another save", "最新存档": "Newest save", "最新的存档": "Newest", "记住的文件夹": "Remembered folder", "上次打开：{0}": "Last opened: {0}", "存档文件": "Save file", "{0} 个存档": "Saves: {0}", "想改别的存档，在上方「存档文件」里选。": "To edit another save, pick it under Save file above.", "忘记这个文件夹": "Forget this folder", "{0} 名角色": "Characters: {0}",
   "把存档拖到这里，格式会自动识别。支持 RPG Maker XP / VX / VX Ace / MV / MZ、Ren'Py（.save）、JSON 和文本存档。": "Drop a save here and its format is detected for you. Works with RPG Maker XP / VX / VX Ace / MV / MZ, Ren'Py (.save), JSON and text saves.", "想看到物品、变量等的游戏内名称，把游戏文件夹（或 Game.rgss3a）也拖进来。读过一次就会记住，下次可以直接打开最新存档。": "To see the in-game names of items and variables, drop the game folder (or Game.rgss3a) too. It is remembered, so next time you can open the newest save directly.",
   "存档只在这台电脑上处理，不会上传。": "Saves stay on this computer. Nothing is uploaded.",
   // 改动与输入
@@ -1065,7 +1068,11 @@ function render() {
   const g = $("game"); g.replaceChildren(el("option", { value: "" }, T("未载入（只显示编号）")), ...Object.keys(library).map(k => el("option", { value: k }, k))); g.value = db ? db.title : ""; $("src").hidden = !m;
   const w = cur.doc.exact === false ? T("这个存档原样写回后和原文件不完全相同，修改有风险，请务必保留原文件。") : m && !db ? T("还没有这个游戏的名称数据，现在只能显示编号。把游戏文件夹拖进来，就会显示物品、变量等的游戏内名称。") : "";
   $("warn").textContent = w; $("warn").hidden = !w; status();
-  const c = cart(tileOf(cur), true); $("mini").replaceChildren(c); $("sname").textContent = titleOf(cur); $("fname").textContent = cur.name; $("fname").hidden = titleOf(cur) === cur.name;
+  const c = cart(tileOf(cur), true); $("mini").replaceChildren(c); $("sname").textContent = titleOf(cur); $("fname").textContent = cur.name; slots();
+}
+function slots() { // 同一个游戏有几份存档时，在这里换
+  const all = cur.set ? cur.set.files : [], n = all.findIndex(sameFile), i = n < 0 ? all.findIndex(f => f.name === cur.name) : n; $("files").hidden = all.length < 2;
+  $("slot").replaceChildren(...(i < 0 ? [el("option", { value: -1 }, cur.name)] : []), ...all.map((f, k) => el("option", { value: k }, [f.name, when(f.lastModified, { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }), k ? "" : T("最新的存档")].filter(Boolean).join(" · ")))); $("slot").value = i; $("fname").hidden = titleOf(cur) === cur.name || all.length > 1;
 }
 const flip = d => { const i = pages.findIndex(p => p[0] === tab), had = $("tabs").contains(document.activeElement) || $("view").contains(document.activeElement) || document.activeElement === document.body; show(pages[(i + d + pages.length) % pages.length][0]); beep("move"); if (had) $("tab-" + tab).focus(); };
 
@@ -1074,7 +1081,7 @@ const ENGINE = { rvdata2: ["RPG Maker VX Ace", "#2f6fd0"], rvdata: ["RPG Maker V
 let at = 0, tiles = [], found = { title: "", files: [] }, folders = [], inSave = false;
 const sameFile = f => !!cur && (f === cur.file || !!f.src && f.src === cur.src);
 const titleOf = c => db && c.m ? db.title : c.from || c.name;
-const when = ms => new Date(ms).toLocaleString(R.lang, { dateStyle: "medium", timeStyle: "short" });
+const when = (ms, o = { dateStyle: "medium", timeStyle: "short" }) => new Date(ms).toLocaleString(R.lang, o);
 function tileOf(f, title) { const [engine, color] = ENGINE[f.name.split(".").pop().toLowerCase()] || [f.doc ? tr(f.doc.label) : "", "#5a5f80"], n = /(auto|quick)?-?\d+(-\d+)?/i.exec(f.name.replace(/\.\w+$/, "").replace(/-LT\d+$/, "")); return { title: title || (f.doc ? titleOf(f) : f.name), no: n ? n[0].replace(/^\D+/, "") : "", engine, color, small: f.name }; }
 function cart(t, mini) { const c = el("span", { className: "cart" + (mini ? " mini" : "") }, el("span", { className: "lab" }, mini ? null : el("b", {}, t.title), t.no ? el("span", { className: "num" }, t.no) : glyph(t.glyph || "open")), mini ? null : el("small", {}, t.small)); c.style.setProperty("--c", t.color); return c; }
 function pick(i, quiet) {
@@ -1082,12 +1089,16 @@ function pick(i, quiet) {
   $("gname").textContent = t.title; $("ginfo").replaceChildren(...t.info.filter(Boolean).map(x => el("span", {}, x)), t.open === resume && state() ? el("span", { className: dirty ? "unsaved" : "" }, state()) : "");
   $("acts").hidden = !folders.length; $("acts").replaceChildren(...(t.acts || []).map(([label, f]) => el("button", { className: "btn cut", onclick: f }, label)));
 }
-function shelf(reset) {
-  if (reset) at = 0; const list = found.files.slice(), mine = cur && { ...tileOf(cur), open: resume, info: [cur.name, tr(cur.doc.label), when(cur.time), cur.m && cur.m.actors.length ? T("{0} 名角色", cur.m.actors.length) : ""] };
-  tiles = [...(mine && !list.some(sameFile) ? [mine] : []),
-    ...list.map((f, i) => sameFile(f) ? mine : { ...tileOf(f, found.title), info: [f.name, tileOf(f).engine, when(f.lastModified), i ? "" : T("最新的存档")], open: () => openFound(f) }),
-    ...folders.map(x => ({ title: x.title || x.name, glyph: "folder", color: "#454a6b", small: T("最新存档"), info: [T("记住的文件夹"), x.name, T("上次打开：{0}", when(x.used))], open: () => openFolder(x.dir, true), acts: [[T("列出所有存档"), () => openFolder(x.dir, false)], [T("忘记这个文件夹"), async () => { await store("readwrite", s => s.delete(x.id)); await drawRecent(); focusTile(); }]] })),
+function shelf(to) { // to：要选中的游戏（或单独打开的存档）
+  if (cur && cur.set && cur.set !== found && (found.id ? cur.set.id === found.id : !cur.set.id && cur.set.title === found.title)) { cur.set = found; slots(); } // 同一个游戏重新读取过，换成新的列表
+  const mine = cur && { ...tileOf(cur), key: cur.set || cur, open: resume, info: [cur.name, tr(cur.doc.label), when(cur.time), cur.m && cur.m.actors.length ? T("{0} 名角色", cur.m.actors.length) : ""] };
+  const game = g => cur && g === cur.set ? { ...mine, title: g.title || mine.title } : { ...tileOf(g.files[0], g.title), no: "", glyph: "folder", key: g, small: T("{0} 个存档", g.files.length), info: [T("{0} 个存档", g.files.length), tileOf(g.files[0]).engine, when(g.files[0].lastModified)], open: () => openFound(g.files[0]) };
+  const loaded = [cur && cur.set, found].filter((g, i, a) => g && g.files.length && a.indexOf(g) === i);
+  tiles = [...(mine && !cur.set ? [mine] : []), ...loaded.filter(g => !folders.some(x => x.id === g.id)).map(game),
+    ...folders.map(x => { const g = loaded.find(g => g.id === x.id), t = g && game(g), on = t && t.open === resume, newest = () => openFolder(x.dir, true);
+      return { title: x.title || x.name, glyph: "folder", color: "#454a6b", small: T("最新存档"), info: [T("记住的文件夹"), x.name, T("上次打开：{0}", when(x.used))], ...t, open: on ? resume : newest, acts: [...(on ? [[T("载入最新存档"), newest]] : []), [T("忘记这个文件夹"), async () => { await store("readwrite", s => s.delete(x.id)); await drawRecent(); focusTile(); }]] }; }),
     { title: T("打开存档"), info: [T("点这里选择存档文件，或直接把它拖进来。")], open: () => $("fSave").click(), add: true }];
+  if (to) at = Math.max(0, tiles.findIndex(t => t.key === to));
   const more = tiles.length > 1 ? T("打开其他存档") : T("打开存档"); at = Math.min(at, tiles.length - 1); $("shelf").setAttribute("aria-label", T("存档"));
   $("shelf").replaceChildren(...tiles.map((t, i) => el("button", { className: "tile", "aria-label": t.add ? more : [t.title, t.small].join(" "), onfocus: () => { if (at !== i) pick(i); }, onpointermove: () => { if (at !== i) pick(i); }, onclick: e => { pick(i, true); if (!t.add) { const b = e.currentTarget; b.classList.add("go"); setTimeout(() => b.classList.remove("go"), 700); beep("launch"); } t.open(); } }, t.add ? el("span", { className: "cart add cut" }, el("span", { className: "num" }, "+"), more) : cart(t)))); pick(at, true);
 }
@@ -1110,7 +1121,7 @@ function words(light) { // 换语言或主题后重写固定文字；light 时�
 let busy = Promise.resolve();
 const go = to => busy = busy.then(async () => { // 波浪涨满屏幕，换好画面再退下去
   if (inSave === to) return; if (!calm) { R.classList.add("trans"); level = 1.25; await new Promise(r => setTimeout(r, 420)); }
-  inSave = to; $("home").hidden = to; $("save").hidden = !to; scrollTo(0, 0); words(true); level = to ? .13 : .3; if (to) $("tab-" + tab).focus(); else { shelf(); focusTile(); }
+  inSave = to; $("home").hidden = to; $("save").hidden = !to; scrollTo(0, 0); words(true); level = to ? .13 : .3; if (to) $("tab-" + tab).focus(); else { shelf(cur && (cur.set || cur)); focusTile(); }
   if (!calm) { await new Promise(r => setTimeout(r, 380)); R.classList.remove("trans"); }
 });
 const home = () => { if (!inSave) return; if (document.activeElement) document.activeElement.blur(); /* 先让正在输入的数值生效 */ beep("back"); say(""); go(false); }, resume = () => go(true);
@@ -1122,9 +1133,9 @@ function pickDb() { // 版本号一致就自动对上；否则不猜，免得显
 async function openSave(file, bytes) {
   if (dirty && await ask(T("当前存档的修改还没有导出，要放弃并打开新的存档吗？"), [T("继续编辑"), ""], [T("放弃修改"), "yes"]) !== "yes") return;
   try {
-    bytes = bytes || new Uint8Array(await file.arrayBuffer()); const doc = await decode(bytes);
-    parseLeaf.ruby = doc.lang === "ruby"; cur = { name: file.name, src: file.src, file, from: found.files.some(f => f === file || f.src && f.src === file.src) ? found.title : "", time: file.lastModified, bytes, doc, base: await decode(bytes), diff: null, m: model(doc) }; $("newer").hidden = true; dirty = false; tab = null; ui = {}; const keep = db; pickDb(); if (!db && keep && cur.m && keep.fresh) db = keep;
-    render(); say(T("已读取：{0}", tr(doc.label)) + (doc.note ? "\n" + tr(doc.note) : "")); await go(true);
+    bytes = bytes || new Uint8Array(await file.arrayBuffer()); const doc = await decode(bytes), set = [found, cur && cur.set].find(g => g && g.files.some(f => f === file || f.src && f.src === file.src)) || null, more = !inSave && set && set.files.length > 1;
+    parseLeaf.ruby = doc.lang === "ruby"; cur = { name: file.name, src: file.src, file, set, from: set ? set.title : "", time: file.lastModified, bytes, doc, base: await decode(bytes), diff: null, m: model(doc) }; $("newer").hidden = true; dirty = false; tab = null; ui = {}; const keep = db; pickDb(); if (!db && keep && cur.m && keep.fresh) db = keep;
+    render(); say(T("已读取：{0}", tr(doc.label)) + (more ? "\n" + T("想改别的存档，在上方「存档文件」里选。") : "") + (doc.note ? "\n" + tr(doc.note) : "")); await go(true);
   } catch (e) { say(file.name + (lang === "zh" ? "：" : ": ") + tr(e.message), true); }
 }
 async function openGame(files, title) {
@@ -1144,7 +1155,7 @@ async function openGame(files, title) {
   } catch (e) { say(T("读取游戏数据失败：{0}", tr(e.message)), true); }
 }
 const SAVE = /^(save|file)\d+\.(rvdata2?|rxdata|rpgsave|rmmzsave)$|-LT\d+\.save$/i;
-function showFound(files, title) { const s = files.filter(f => SAVE.test(f.name)).sort((a, b) => b.lastModified - a.lastModified); if (s.length) { found = { title, files: s }; shelf(true); focusTile(); } }
+function showFound(files, title) { const s = files.filter(f => SAVE.test(f.name)).sort((a, b) => b.lastModified - a.lastModified); if (s.length) { found = { title, files: s }; shelf(found); focusTile(); } }
 async function openFound(f) { try { await openSave(f.src ? from(await f.src.getFile(), f.src) : f); } catch (e) { say(T("读取 {0} 失败：{1}", f.name, e.message), true); } }
 async function take(files, folder) { // 返回游戏标题，读不到时用文件夹名
   const game = files.filter(f => DBFILES.test(f.name) || /\.(rgssad|rgss2a|rgss3a)$/i.test(f.name));
@@ -1173,11 +1184,11 @@ const store = (mode, fn) => new Promise((res, rej) => {
   const q = indexedDB.open("save-editor", 1); q.onupgradeneeded = () => q.result.createObjectStore("folders", { keyPath: "id", autoIncrement: true }); q.onerror = () => rej(q.error);
   q.onsuccess = () => { const t = q.result.transaction("folders", mode), r = fn(t.objectStore("folders")); t.oncomplete = () => { q.result.close(); res(r.result); }; t.onerror = t.onabort = () => { q.result.close(); rej(t.error); }; };
 });
-async function remember(dir, title) {
+async function remember(dir, title, group) { // group：这次从文件夹里读到的存档
   try {
     let rec = null; for (const x of await store("readonly", s => s.getAll())) if (await dir.isSameEntry(x.dir)) rec = x;
-    await store("readwrite", s => s.put({ ...(rec || { name: dir.name }), dir, title, used: Date.now() })); await drawRecent(); return true;
-  } catch { return false; }
+    await store("readwrite", s => s.put({ ...(rec || { name: dir.name }), dir, title, used: Date.now() })).then(id => { if (group) group.id = id; }); await drawRecent(); if (group) shelf(group);
+  } catch { }
 }
 async function drawRecent() {
   try { folders = (await store("readonly", s => s.getAll())).sort((a, b) => b.used - a.used); } catch { folders = []; }
@@ -1186,7 +1197,7 @@ async function drawRecent() {
 async function openFolder(dir, latest) {
   try {
     if (await dir.queryPermission({ mode: "read" }) !== "granted" && await dir.requestPermission({ mode: "read" }) !== "granted") return say(T("没有获得读取「{0}」的许可。", dir.name), true);
-    say(T("正在读取「{0}」…", dir.name)); const out = await readFolder(dir); await remember(dir, await take(out, dir.name));
+    say(T("正在读取「{0}」…", dir.name)); const out = await readFolder(dir), old = found, title = await take(out, dir.name); await remember(dir, title, found !== old && found);
     const s = out.filter(f => SAVE.test(f.name)).sort((a, b) => b.lastModified - a.lastModified);
     if (latest) { if (s.length) await openSave(s[0]); else say(T("「{0}」里没有找到存档。", dir.name), true); }
   } catch (e) { say(T("读取「{0}」失败：{1}", dir.name, e.name === "NotFoundError" ? T("文件夹已被移动或删除。") : tr(e.message)), true); }
@@ -1246,6 +1257,7 @@ addEventListener("drop", async e => {
   const d = handles.find(x => x && x.kind === "directory"); if (d && dirs.length === 1 && ent.length === 1) return openFolder(d, false);
   try { const out = []; for (const x of ent) await walkEntry(x, out); await take(out, dirs[0].name); } catch { say(T("浏览器不允许读取这个文件夹（AppData 等系统位置受保护）。\nRen'Py 游戏请改拖游戏的安装文件夹，存档一般在里面的 game\\saves；也可以只拖单个 .save 文件。"), true); }
 });
+$("slot").onchange = async e => { await openFound(cur.set.files[e.target.value]); slots(); }; // 取消或读取失败时，选项要回到当前存档
 $("game").onchange = e => { db = library[e.target.value] || null; render(); };
 $("tabs").onkeydown = e => { const n = { Home: 0, End: pages.length - 1 }[e.key]; if (n === undefined) return; e.preventDefault(); show(pages[n][0]); $("tab-" + tab).focus(); };
 $("prev").onclick = () => flip(-1); $("next").onclick = () => flip(1);
