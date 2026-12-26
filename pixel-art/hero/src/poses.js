@@ -1,0 +1,14 @@
+const p=require("./png.js"),down=require("./down.js"),F=require("./frames.js"),P0=down(__dirname+"/stand.png").pal,pal=P0.filter(c=>!(c[0]>200&&c[1]>90&&c[1]<150&&c[2]>90)&&!(c[0]>200&&c[2]>150&&c[1]<222&&c[1]>150));
+const lum=(r,g,b)=>r*.3+g*.59+b*.11;
+// 自动找相位
+const phase=(f,s)=>{const m=p.read(f),g=(x,y,c)=>m.d[(y*m.w+x)*4+c];const e=[Array(m.w).fill(0),Array(m.h).fill(0)];for(let y=1;y<m.h;y++)for(let x=1;x<m.w;x++)for(let c=0;c<3;c++){e[0][x]+=Math.max(0,Math.abs(g(x,y,c)-g(x-1,y,c))-25);e[1][y]+=Math.max(0,Math.abs(g(x,y,c)-g(x,y-1,c))-25)}
+return e.map(v=>{let a=0,b=0;v.forEach((q,i)=>{a+=q*Math.cos(2*Math.PI*i/s);b+=q*Math.sin(2*Math.PI*i/s)});return((Math.atan2(b,a)/2/Math.PI*s)+s)%s})};
+exports.load=(f,s)=>{const[ox,oy]=phase(f,s),R=down(f,{s,ox,oy,pal}),rw=p.read(f),raw=(x,y)=>{const j=(Math.min(rw.h-1,Math.round(oy+(y+.5)*s-.5))*rw.w+Math.min(rw.w-1,Math.round(ox+(x+.5)*s-.5)))*4;return rw.d.subarray(j,j+3)},im={w:R.w,h:R.h,d:Buffer.from(R.d)};
+for(let i=0;i<im.d.length;i+=4){let[r,g,b,a]=im.d.subarray(i,i+4);if(!a)continue;const q=raw(i/4%im.w,i/4/im.w|0);if(q[0]>190&&q[1]<125&&q[2]>90&&q[2]>q[1]+35&&q[2]>q[0]*.52){im.d.set(lum(...q)>92?[241,0,153,255]:[163,0,107,255],i);continue}if(b>r+40&&b>g+20){const l=lum(r,g,b);[r,g,b]=l>105?[1,114,175]:l>50?[2,56,135]:[r,g,b]}else if(r>225&&g<60&&b>90)[r,g,b]=[241,0,153];im.d.set([r,g,b,255],i)}
+{const see=new Uint8Array(im.w*im.h);for(let i=0;i<see.length;i++){if(see[i]||!im.d[i*4+3]||(i/im.w|0)<60)continue;const w=j=>im.d[j*4+3]&&Math.min(...raw(j%im.w,j/im.w|0))>=244;if(!w(i))continue;const c=[i],st=[i];see[i]=1;while(st.length){const j=st.pop();for(const k of[j-1,j+1,j-im.w,j+im.w])if(k>=0&&k<see.length&&!see[k]&&w(k)){see[k]=1;c.push(k);st.push(k)}}if(c.length>=40)for(const j of c)im.d.fill(0,j*4,j*4+4)}}
+const at=(d,x,y)=>x<0||y<0||x>=im.w||y>=im.h?0:d[(y*im.w+x)*4+3];const o=Buffer.from(im.d);
+for(let y=0;y<im.h;y++)for(let x=0;x<im.w;x++){const c=o.subarray((y*im.w+x)*4,(y*im.w+x)*4+4),sp=Math.max(c[0],c[1],c[2])-Math.min(c[0],c[1],c[2]);if(c[3]&&(sp<45&&lum(...c)>75||lum(...c)>238)&&(!at(o,x+1,y)||!at(o,x-1,y)||!at(o,x,y+1)||!at(o,x,y-1)))im.d.fill(0,(y*im.w+x)*4,(y*im.w+x)*4+4)}
+// 只留最大的连通块
+const lab=new Int32Array(im.w*im.h),sz=[0];for(let i=0;i<lab.length;i++)if(im.d[i*4+3]&&!lab[i]){const k=sz.push(0)-1,st=[i];lab[i]=k;while(st.length){const j=st.pop(),x=j%im.w,y=j/im.w|0;sz[k]++;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const X=x+a,Y=y+b,q=Y*im.w+X;if(at(im.d,X,Y)&&!lab[q]){lab[q]=k;st.push(q)}}}}
+const big=sz.indexOf(Math.max(...sz));let x0=1e3,y0=1e3,x1=0,y1=0;lab.forEach((k,i)=>{if(k!=big){im.d.fill(0,i*4,i*4+4);return}const x=i%im.w,y=i/im.w|0;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)});
+const w=x1-x0+1,h=y1-y0+1,q={w,h,d:Buffer.alloc(w*h*4)};for(let y=0;y<h;y++)im.d.copy(q.d,y*w*4,((y+y0)*im.w+x0)*4,((y+y0)*im.w+x0+w)*4);return q};
