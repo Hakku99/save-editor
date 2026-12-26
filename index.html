@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- 禁止一切网络连接：存档不可能离开这台电脑。图片只允许内嵌的 data: -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>存档修改器</title>
+<style>
+/* 1rem = 10 个美术像素（见 layout()），所以 .1rem 就是画面上的一个像素 */
+html{scroll-padding:12rem 0 6rem}
+:root{color-scheme:light;--bg:#eef0f6;--w1:#e0e4f0;--w2:#cdd7ec;--w3:#b4c8e6;--win:#fff;--slot:#eef0f6;--ink:#23263a;--dim:#585d7d;--line:#c5cbdd;--acc:#cc0f76;--blue:#0a6ea6;--on:#fff;--new:#17691f;--err:#b3261e;--gold:#ffc93c}
+.dark{color-scheme:dark;--bg:#1b1c2b;--w1:#212438;--w2:#223155;--w3:#1a4876;--win:#282a3f;--slot:#1b1c2b;--ink:#f4f4fb;--dim:#adb2d0;--line:#484c6e;--acc:#ff69b4;--blue:#6cc7f7;--on:#1b1c2b;--new:#8fe388;--err:#ff9d94}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.2rem/1.5 px12,"Microsoft YaHei",sans-serif;-webkit-font-smoothing:none;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit;background:none;border:0;padding:0;border-radius:0;max-width:100%}option{background:var(--win);color:var(--ink)}button,summary{cursor:pointer}p,h1,h2{margin:0;font-weight:400}
+:focus-visible{outline:.2rem solid var(--acc);outline-offset:.1rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.num{font-family:num,px12,monospace}.dim{color:var(--dim)}
+i.art{display:block;background-repeat:no-repeat;image-rendering:pixelated;flex:none}i.anim{animation:strip 1.2s steps(var(--n)) infinite}@keyframes strip{to{background-position-x:var(--w)}}
+.glyph{display:block;width:1.6rem;height:1.6rem;background:currentColor;mask-size:100% 100%;image-rendering:pixelated;flex:none}
+.cut,.cart,.tile,.key{--n:.2rem;clip-path:polygon(var(--n) 0,calc(100% - var(--n)) 0,calc(100% - var(--n)) var(--n),100% var(--n),100% calc(100% - var(--n)),calc(100% - var(--n)) calc(100% - var(--n)),calc(100% - var(--n)) 100%,var(--n) 100%,var(--n) calc(100% - var(--n)),0 calc(100% - var(--n)),0 var(--n),var(--n) var(--n))}
+#wave{position:fixed;left:0;bottom:0;width:100%;height:100%;z-index:-1;pointer-events:none;image-rendering:pixelated}.trans #wave{z-index:8}
+.wrap{width:100%;max-width:1160px;margin:0 auto;padding:0 2rem}.row{display:flex;gap:.6rem 1rem;align-items:center;flex-wrap:wrap}.grow{flex:1;min-width:0}.small{font-size:1.2rem}
+
+/* 顶栏 */
+.guide{color:var(--dim);max-width:76rem;margin-top:.2rem}.top{display:flex;align-items:flex-start;gap:1rem;padding-top:1.2rem}.top h1{font-size:1.2rem}
+.me{width:4.8rem;height:4.8rem;overflow:hidden;border:.2rem solid var(--blue);display:grid;place-content:center}#clock{font-size:1.2rem}
+
+/* 主界面 */
+#home{min-height:calc(100vh - 3.4rem);display:flex;flex-direction:column}
+.title{margin-top:auto;padding-top:1.2rem}.title h2{font:3.2rem/1.2 px16,"Microsoft YaHei",sans-serif}#ginfo{color:var(--dim);display:flex;flex-wrap:wrap;gap:0 1.6rem;min-height:1.8rem;max-width:72rem}#acts{min-height:2.6rem;margin-top:.6rem}.title h2{overflow-wrap:anywhere}
+#shelf{display:flex;gap:.8rem;overflow-x:auto;padding:1.2rem max(2rem,calc(50vw - 580px + 2rem)) 1.4rem;scrollbar-width:none;scroll-padding:4rem}
+.tile{flex:none;padding:.4rem;text-align:left}.tile:focus{outline:0}.tile.on{background:var(--acc);animation:ring 1.2s steps(4) infinite alternate}@keyframes ring{to{background:var(--blue)}}
+.cart{--c:#3f6fd8;width:13.2rem;height:15.2rem;background:var(--c);display:flex;flex-direction:column;padding:0 1rem 1rem;color:#fff;transition:transform .15s steps(3)}
+.cart::before{content:"";height:1.6rem;margin:.5rem 1.6rem .6rem;background:repeating-linear-gradient(90deg,#0004 0 .2rem,#0000 0 .6rem)}
+.lab{flex:1;background:#fdfdf8;color:#23263a;padding:.6rem .7rem .5rem;display:flex;flex-direction:column;overflow:hidden}.lab b{font:1.6rem/1.15 px16,"Microsoft YaHei",sans-serif}.lab .num{margin-top:auto;font-size:3.6rem;line-height:.8;color:var(--c)}
+.lab .glyph{margin-top:auto;width:3.2rem;height:3.2rem;color:var(--c)}.lab b{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;flex:none}.cart small{font-size:1.2rem;line-height:1.2;margin-top:.5rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tile.go .cart{transform:translateY(2.4rem)}
+.cart.add{background:var(--win);color:var(--dim);border:.2rem dashed var(--line);align-items:center;justify-content:center;gap:1rem;padding:0;text-align:center}.cart.add::before{content:none}.cart.add .num{font-size:4.8rem;line-height:1}
+.dock{display:flex;justify-content:center;gap:1.4rem;margin:.6rem auto auto;padding-bottom:1.6rem;position:relative;width:100%}
+.dock button{display:grid;justify-items:center;gap:.4rem;min-width:6.4rem}.dock .cut{--n:.4rem;background:var(--win);color:var(--blue);padding:1rem;box-shadow:inset 0 0 0 .2rem var(--line)}.dock button:hover .cut,.dock button:focus .cut{background:var(--blue);color:var(--on);box-shadow:none}
+#hero{position:absolute;right:max(2rem,calc(50vw - 580px + 2rem));bottom:0}.fig{display:block;position:relative;transform-origin:50% 100%}.fig i:last-child{position:absolute;left:0;bottom:0;opacity:0}.cheer .fig i:last-child,#hero:hover .fig i:last-child{opacity:1}.cheer .fig i:first-child,#hero:hover .fig i:first-child{opacity:0}.cheer .fig{animation:jump .44s steps(5) 2}@keyframes jump{50%{transform:translateY(-1.6rem)}}
+.bubble{position:absolute;right:20%;bottom:calc(100% + .4rem);width:max-content;max-width:20rem;text-align:left;background:var(--win);border:.2rem solid var(--ink);padding:.4rem .8rem;z-index:3}
+
+/* 存档界面 */
+#save{padding-bottom:6rem}#stick{position:sticky;top:0;z-index:4;background:var(--bg)}.head{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding-top:1.2rem}.head h1{font:1.6rem/1.3 px16,"Microsoft YaHei",sans-serif}.head h1{overflow-wrap:anywhere}.meta{color:var(--dim);display:flex;flex-wrap:wrap;gap:0 1.4rem;overflow-wrap:anywhere}.meta select{border-bottom:.2rem solid var(--line);max-width:18rem;text-overflow:ellipsis}.meta select:hover{border-color:var(--acc)}
+.warn{background:var(--gold);color:#23263a;padding:.4rem 1rem;margin-top:1rem}.warn .btn{--win:#fff;color:#23263a}
+.btn{background:var(--win);padding:.4rem 1rem;box-shadow:inset 0 0 0 .2rem var(--line)}.btn:hover{box-shadow:inset 0 0 0 .2rem var(--acc)}.btn:focus-visible{outline:0;box-shadow:inset 0 0 0 .2rem var(--acc)}
+.btn.pic{padding:.5rem}.unsaved:empty{display:none}.unsaved{background:var(--gold);color:#23263a;padding:0 .6rem}
+.btn.main{background:var(--blue);color:var(--on);box-shadow:none}.btn.main:hover,.btn.main:focus-visible{background:var(--acc)}.dirty #export{background:var(--gold);color:#23263a}.dirty #export:hover,.dirty #export:focus-visible{box-shadow:inset 0 0 0 .2rem #23263a}
+.mini{width:2.6rem;height:2.8rem;padding:0 .3rem .3rem;font-size:1.2rem}.mini::before{height:.4rem;margin:.2rem .4rem .2rem;background:#0004}.mini .lab{padding:0;align-items:center;justify-content:center}.mini .lab .num{font-size:1.2rem;margin:0;line-height:1}.mini .lab .glyph{width:1.6rem;height:1.6rem;margin:0}
+.pages{display:flex;align-items:center;gap:.8rem;margin:1.2rem 0 -.2rem}#tabs{display:flex;overflow-x:auto;scrollbar-width:none;flex:1}#tabs button{display:flex;align-items:center;gap:.4rem;padding:.6rem .9rem .5rem .6rem;white-space:nowrap;color:var(--dim);flex:none}#tabs button:hover{color:var(--ink)}#tabs button:focus-visible{outline-offset:-.2rem}#tabs [aria-selected=true]{background:var(--win);color:var(--ink);box-shadow:inset 0 .3rem 0 var(--acc)}
+.key{--n:.1rem;display:inline-block;background:var(--ink);color:var(--bg);padding:0 .5rem;min-width:1.8rem;text-align:center;line-height:1.7rem}
+#view{background:var(--win);padding:1.2rem 1.4rem}#view>div>p:first-child{margin-bottom:1rem}
+/* 页面内容 */
+.tools{display:flex;align-items:center;gap:.6rem 1.6rem;flex-wrap:wrap;padding-bottom:1rem;border-bottom:.1rem solid var(--line)}.purse{white-space:nowrap;display:flex;align-items:center;gap:.6rem}.purse>.tracked{flex:0 1 14rem}
+#view input:not([type=checkbox]),textarea{width:100%;padding:.4rem .5rem .3rem;background:var(--slot);border-bottom:.2rem solid var(--line);line-height:1.2}#view input.num{font-family:num,px12,monospace}#view input:not([type=checkbox]):hover,#view input:not([type=checkbox]):focus,textarea:focus{border-color:var(--acc);outline:0}
+#view .maxed input:not([type=checkbox]){padding-right:3.4rem}.maxed{position:relative;display:block}.maxed>button{position:absolute;right:.4rem;top:.2rem;color:var(--dim)}.maxed>button:hover,.maxed>button:focus-visible{color:var(--acc)}
+#view input.changed:not([type=checkbox]){color:var(--new);border-color:var(--new)}#view input.bad:not([type=checkbox]){border-color:var(--err)}.tracked{display:block;position:relative}.was{display:block;color:var(--new);overflow-wrap:anywhere}.was button{margin-left:.4rem;text-decoration:underline}.err{display:block;color:var(--err)}
+input[type=checkbox]{appearance:none;width:3.4rem;height:1.8rem;background:var(--slot);box-shadow:inset 0 0 0 .2rem var(--dim);position:relative;cursor:pointer;flex:none;vertical-align:middle;margin:0}input[type=checkbox]::before{content:"";position:absolute;left:.4rem;top:.4rem;width:1rem;height:1rem;background:var(--dim)}input[type=checkbox]:checked{background:var(--blue);box-shadow:none}input[type=checkbox]:checked::before{left:2rem;background:var(--on)}input[type=checkbox].changed{outline:.2rem solid var(--new);outline-offset:.1rem}input[type=checkbox]:focus-visible{outline:.2rem solid var(--acc);outline-offset:.1rem}
+.find{padding-bottom:1rem;border-bottom:.1rem solid var(--line)}#view .find input[type=search]{width:22rem}#view .find input.num{width:8rem}.find label{display:flex;gap:.6rem;align-items:center}
+textarea{min-height:60vh;font:14px/1.5 Consolas,"Microsoft YaHei",monospace;display:block}
+.tree{overflow-wrap:anywhere}.tree details>div{margin-left:.6rem;border-left:.1rem solid var(--line);padding-left:1.4rem}.tree{padding-top:.2rem}.tree summary{padding:.3rem 0;max-width:100%;color:var(--ink)}.tree [type=search]{max-width:30rem}.leaf{display:flex;gap:.2rem 1rem;align-items:center;padding:.3rem 0;flex-wrap:wrap}.leaf>.tracked{width:20rem;max-width:100%}.tag{color:var(--blue)}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.8rem 1.2rem}.fields label{display:block;color:var(--dim)}
+.actor{display:grid;grid-template-columns:6rem minmax(0,1fr);gap:0 1.2rem;padding:1rem 0;border-bottom:.1rem solid var(--line)}.actor:last-child{border:0}
+.face{grid-row:1/5;position:relative;width:6rem;height:6rem;border:.2rem solid var(--line);align-self:start}.actor:focus-within .face{border-color:var(--acc)}.face i:last-of-type{position:absolute;left:0;top:0;opacity:0}.face.cheer i:last-of-type{opacity:1}.face.cheer{animation:jump .44s steps(5) 2}
+.actor h2{font:1.6rem/1.25 px16,"Microsoft YaHei",sans-serif}.actor h2 span+span{font:1.2rem/1 px12,"Microsoft YaHei",sans-serif;color:var(--dim);margin-left:.8rem}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:.2rem 1.2rem}.stats label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.6rem;align-items:baseline}.stats .k{color:var(--blue)}
+summary{list-style:none;color:var(--dim);width:fit-content}summary::before{content:"+ "}[open]>summary::before{content:"- "}summary:hover{color:var(--acc)}.folds{margin-top:.4rem;display:flex;gap:0 1.6rem;flex-wrap:wrap}.fold[open]{flex:1 0 100%}.fold>summary+*{margin:.8rem 0 1.2rem}#view>div>.fold{padding-top:1rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;column-gap:2.4rem}.item{display:grid;grid-template-columns:2.6rem minmax(0,1fr) 9.6rem;overflow-wrap:anywhere;gap:0 .8rem;align-items:center;padding:.5rem 0;border-bottom:.1rem solid var(--line)}.item p{color:var(--dim)}
+.item.noicon{grid-template-columns:minmax(0,1fr) auto}.item .desc{color:var(--dim);white-space:pre-line}.item .id{color:var(--dim);margin-left:.6rem}.grid.wide{grid-template-columns:1fr}.wide .item{grid-template-columns:2.6rem minmax(0,1fr) 22rem}.item.full{align-items:start;grid-column:1/-1;grid-template-columns:2.6rem minmax(0,1fr)}.note{margin-top:.8rem}
+.pop{position:absolute;right:0;top:-1.3rem;font:1.2rem/1 num;color:var(--new);pointer-events:none;z-index:4;animation:pop .9s steps(9) forwards}@keyframes pop{0%{transform:translateY(1.2rem)}35%{transform:translateY(-.5rem)}60%,100%{transform:none}}
+.lvup{position:absolute;left:0;top:-.6rem;white-space:nowrap;font-size:1.2rem;line-height:1.2rem;background:var(--gold);color:#23263a;padding:.2rem .4rem 0;z-index:3}
+.hop{animation:hop .4s steps(6)}@keyframes hop{40%{transform:translateY(-.8rem)}70%{transform:none}85%{transform:translateY(-.3rem)}}.shake{animation:shake .3s steps(6)}@keyframes shake{20%,60%{transform:translateX(-.3rem)}40%,80%{transform:translateX(.3rem)}}
+.bit{position:absolute;width:.3rem;height:.3rem;z-index:7;pointer-events:none;opacity:0;animation:bit .85s steps(10) forwards}@keyframes bit{0%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y))}}
+
+/* 底栏：左边消息，右边按键提示 */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--win);border-top:.2rem solid var(--line);min-height:3.4rem;display:flex;align-items:center}.bar .wrap{width:100%;display:flex;gap:.4rem 2.4rem;align-items:center}#msg{flex:1;white-space:pre-line;padding:.3rem 0;overflow-wrap:anywhere}#msg.err{color:var(--err)}#keys{display:flex;gap:1.4rem;white-space:nowrap;color:var(--dim)}#keys button:hover{color:var(--ink)}
+/* 导出成功：像解锁奖杯一样从右下角弹出 */
+#toast{position:fixed;right:1.6rem;bottom:5rem;z-index:9;background:var(--win);border:.2rem solid var(--gold);display:flex;align-items:center;gap:1rem;padding:.6rem 1.4rem .6rem .6rem;transform:translateX(120%);visibility:hidden;transition:transform .25s steps(6),visibility 0s .25s}#toast.on{transform:none;visibility:visible;transition-delay:0s}#toast b{font:1.6rem/1.3 px16,"Microsoft YaHei",sans-serif;display:block}
+dialog{background:var(--win);color:var(--ink);border:.2rem solid var(--ink);padding:0;width:min(40rem,calc(100vw - 3rem))}dialog p{padding:2rem;white-space:pre-line}dialog div{display:flex;border-top:.2rem solid var(--line)}dialog button{flex:1;padding:.9rem .6rem;color:var(--blue)}dialog button+button{border-left:.2rem solid var(--line)}dialog button:focus,dialog button:hover{background:var(--blue);color:var(--on);outline:0}::backdrop{background:#0a0b16a0}
+body.over::after{content:"";position:fixed;inset:.4rem;border:.4rem dashed var(--acc);pointer-events:none;z-index:9}
+@media(max-width:860px){.top{flex-wrap:wrap}.top>.grow{order:1;flex-basis:100%}#clock{margin-left:auto}html{scroll-padding-top:1rem}#stick{position:static}.head>.grow{flex:1 1 calc(100% - 4rem)}.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.folds,.stats{grid-column:1/-1}.face{grid-row:1/2}.actor h2{align-self:center}#hero{display:none}#keys .kb{display:none}.pages .key{display:none}.title h2{font-size:1.6rem}.wrap{padding:0 1rem}.dock{gap:.4rem;flex-wrap:wrap}.dock button{min-width:5.6rem}.item{grid-template-columns:2.6rem minmax(0,1fr) 8.6rem}.wide .item{grid-template-columns:2.6rem minmax(0,1fr) 13rem}#view .find input[type=search]{width:100%}#shelf{padding-left:1rem;padding-right:1rem}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="wave" aria-hidden="true"></canvas>
+<main id="home">
+  <header class="wrap top"><span class="me cut" id="me" aria-hidden="true"></span><div class="grow"><h1 data-t="存档修改器"></h1><div class="guide"><p data-t="把存档拖到这里，格式会自动识别。支持 RPG Maker XP / VX / VX Ace / MV / MZ、Ren'Py（.save）、JSON 和文本存档。"></p><p data-t="想看到物品、变量等的游戏内名称，把游戏文件夹（或 Game.rgss3a）也拖进来。读过一次就会记住，下次可以直接打开最新存档。"></p></div></div><span class="num" id="clock"></span></header>
+  <div class="wrap title"><h2 id="gname"></h2><div id="ginfo"></div><div id="acts" class="row"></div></div>
+  <div id="shelf" role="group"></div>
+  <nav class="dock" id="dock"></nav>
+</main>
+<main id="save" class="wrap" hidden>
+  <div id="stick">
+    <header class="head"><span id="mini" aria-hidden="true"></span><div class="grow"><h1 id="sname"></h1><div class="meta"><span id="fname"></span><span id="finfo"></span><span class="unsaved" id="state"></span><label id="src"><span data-t="名称来源"></span> <select id="game"></select></label></div></div>
+    <button class="btn pic cut" id="lang2"></button><button class="btn pic cut" id="theme2"></button><button class="btn cut" id="reset" data-t="还原"></button><button class="btn cut" id="refresh" data-t="刷新存档"></button><button class="btn main cut" id="export" data-t="导出存档"></button></header>
+    <div id="newer" class="warn row" role="status" hidden><span class="grow" data-t="游戏里的存档已经更新了。"></span><button class="btn cut" id="refresh2" data-t="载入最新存档"></button></div>
+    <div class="pages"><button class="key" id="prev" tabindex="-1">Q</button><div role="tablist" id="tabs"></div><button class="key" id="next" tabindex="-1">E</button></div>
+  </div>
+  <p id="warn" class="warn" hidden></p>
+  <section id="view" role="tabpanel"></section>
+</main>
+<footer class="bar"><div class="wrap"><p id="msg" role="status" aria-live="polite"></p><span id="keys"></span></div></footer>
+<div id="toast" aria-hidden="true"></div>
+<dialog id="ask"><p></p><div></div></dialog>
+<input type="file" id="fSave" hidden><input type="file" id="fGame" webkitdirectory hidden>
+
+<script id="core">
+"use strict";
+/* ---------- Ruby Marshal 4.8（RPG Maker XP / VX / VX Ace），逐字节无损 ---------- */
+class RSym { constructor(n) { this.name = n; } }
+class RNode { constructor(t, wrap) { this.t = t; this.v = null; this.cls = null; this.iv = null; this.wrap = wrap || []; } }
+const FIXMIN = -(2 ** 30), FIXMAX = 2 ** 30 - 1;
+const latin = b => { let s = ""; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return s; };
+const unlatin = s => Uint8Array.from(s, c => c.charCodeAt(0));
+const utf8 = b => new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(b);
+const enc = s => new TextEncoder().encode(s);
+
+class RReader {
+  constructor(d, p) {
+    this.d = d; this.p = p; this.syms = []; this.objs = [];
+    if (d[p] !== 4 || d[p + 1] !== 8) throw new Error("不是 Ruby Marshal 4.8 数据");
+    this.p += 2;
+  }
+  byte() { if (this.p >= this.d.length) throw new Error("存档数据不完整"); return this.d[this.p++]; }
+  raw(n) { if (n < 0 || this.p + n > this.d.length) throw new Error("存档数据不完整"); this.p += n; return this.d.slice(this.p - n, this.p); }
+  int() {
+    let c = this.byte(); if (c > 127) c -= 256;
+    if (c === 0) return 0; if (c > 4) return c - 5; if (c < -4) return c + 5;
+    let n = 0; const k = Math.abs(c);
+    for (let i = 0; i < k; i++) n += this.byte() * 256 ** i;
+    return c > 0 ? n : n - 256 ** k;
+  }
+  bytes() { return this.raw(this.int()); }
+  sym() {
+    const t = this.byte();
+    if (t === 59) return this.syms[this.int()];
+    if (t !== 58) throw new Error("无法识别的符号");
+    const s = new RSym(latin(this.bytes())); this.syms.push(s); return s;
+  }
+  many(fn) { const n = this.int(), a = []; for (let i = 0; i < n; i++) a.push(fn()); return a; }
+  ivars() { return this.many(() => [this.sym(), this.obj()]); }
+  obj(wrap = [], iv = false) {
+    const t = String.fromCharCode(this.byte());
+    switch (t) {
+      case "0": return null; case "T": return true; case "F": return false; case "i": return this.int();
+      case ":": case ";": this.p--; return this.sym();
+      case "@": return this.objs[this.int()];
+      case "e": case "C": return this.obj([...wrap, [t, this.sym()]], iv);
+      case "I": return this.obj(wrap, true);
+    }
+    const n = new RNode(t, wrap);
+    if (t === "u") { n.cls = this.sym(); n.v = this.bytes(); if (iv) n.iv = this.ivars(); this.objs.push(n); return n; }
+    this.objs.push(n);
+    if (t === "[") n.v = this.many(() => this.obj());
+    else if (t === "{" || t === "}") { n.v = this.many(() => [this.obj(), this.obj()]); if (t === "}") n.cls = this.obj(); }
+    else if (t === "o") { n.cls = this.sym(); n.iv = this.ivars(); }
+    else if (t === "S") { n.cls = this.sym(); n.v = this.ivars(); }
+    else if (t === "U") { n.cls = this.sym(); n.v = this.obj(); }
+    else if ('"fcmM'.includes(t)) n.v = this.bytes();
+    else if (t === "l") { const s = this.byte(); n.v = [s, this.raw(this.int() * 2)]; }
+    else if (t === "/") n.v = [this.bytes(), this.byte()];
+    else throw new Error("不支持的 Ruby 数据类型 " + t);
+    if (iv) n.iv = this.ivars();
+    return n;
+  }
+}
+class RWriter {
+  constructor() { this.o = [4, 8]; this.syms = new Map(); this.objs = new Map(); }
+  put(s) { this.o.push(s.charCodeAt(0)); }
+  raw(b) { for (const x of b) this.o.push(x); }
+  int(n) {
+    if (n === 0) this.o.push(0);
+    else if (n > 0 && n < 123) this.o.push(n + 5);
+    else if (n < 0 && n > -124) this.o.push((n - 5) & 255);
+    else {
+      let k = 1; while (n >= 256 ** k || n < -(256 ** k)) k++;
+      this.o.push(n > 0 ? k : 256 - k);
+      let m = n > 0 ? n : n + 256 ** k;
+      for (let i = 0; i < k; i++) { this.o.push(m % 256); m = Math.floor(m / 256); }
+    }
+  }
+  bytes(b) { this.int(b.length); this.raw(b); }
+  sym(s) {
+    if (this.syms.has(s.name)) { this.put(";"); this.int(this.syms.get(s.name)); }
+    else { this.syms.set(s.name, this.syms.size); this.put(":"); this.bytes(unlatin(s.name)); }
+  }
+  ivars(p) { this.int(p.length); for (const [k, v] of p) { this.sym(k); this.obj(v); } }
+  obj(n) {
+    if (n === null) return this.put("0"); if (n === true) return this.put("T"); if (n === false) return this.put("F");
+    if (typeof n === "number") { if (!Number.isInteger(n) || n < FIXMIN || n > FIXMAX) throw new Error("整数超出范围"); this.put("i"); return this.int(n); }
+    if (n instanceof RSym) return this.sym(n);
+    if (this.objs.has(n)) { this.put("@"); return this.int(this.objs.get(n)); }
+    const t = n.t, iv = n.iv && t !== "o";
+    if (iv) this.put("I");
+    if (t !== "u") this.objs.set(n, this.objs.size);
+    for (const [m, s] of n.wrap) { this.put(m); this.sym(s); }
+    this.put(t);
+    if (t === "[") { this.int(n.v.length); n.v.forEach(x => this.obj(x)); }
+    else if (t === "{" || t === "}") { this.int(n.v.length); for (const [k, v] of n.v) { this.obj(k); this.obj(v); } if (t === "}") this.obj(n.cls); }
+    else if (t === "o") { this.sym(n.cls); this.ivars(n.iv); }
+    else if (t === "S") { this.sym(n.cls); this.ivars(n.v); }
+    else if (t === "U") { this.sym(n.cls); this.obj(n.v); }
+    else if (t === "u") { this.sym(n.cls); this.bytes(n.v); }
+    else if (t === "l") { this.o.push(n.v[0]); this.int(n.v[1].length / 2); this.raw(n.v[1]); }
+    else if (t === "/") { this.bytes(n.v[0]); this.o.push(n.v[1]); }
+    else this.bytes(n.v);
+    if (iv) this.ivars(n.iv);
+    if (t === "u") this.objs.set(n, this.objs.size);
+  }
+}
+function rubyLoad(d) { const out = []; let p = 0; while (p < d.length) { const r = new RReader(d, p); out.push(r.obj()); p = r.p; } return out; }
+function rubyDump(docs) { const o = []; for (const x of docs) { const w = new RWriter(); w.obj(x); for (const b of w.o) o.push(b); } return Uint8Array.from(o); }
+function rInt(big) { // BigInt -> Fixnum 或 Bignum
+  if (big >= BigInt(FIXMIN) && big <= BigInt(FIXMAX)) return Number(big);
+  const n = new RNode("l"), b = []; let m = big < 0n ? -big : big;
+  while (m) { b.push(Number(m & 255n)); m >>= 8n; } if (b.length % 2) b.push(0);
+  n.v = [big < 0n ? 45 : 43, Uint8Array.from(b)]; return n;
+}
+const rBig = n => { let m = 0n; for (let i = n.v[1].length - 1; i >= 0; i--) m = m * 256n + BigInt(n.v[1][i]); return n.v[0] === 45 ? -m : m; };
+const rText = n => { try { return utf8(n.v); } catch { return null; } };
+
+/* ---------- LZString（RPG Maker MV、SugarCube 等） ---------- */
+const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+function lzCompress(src) {
+  const dict = new Map(), fresh = new Set(), out = []; let w = "", size = 3, bits = 2, left = 2, val = 0, pos = 0;
+  const bit = b => { val = (val << 1) | b; if (pos === 5) { out.push(B64[val]); val = pos = 0; } else pos++; };
+  const emit = (n, k) => { for (let i = 0; i < k; i++) { bit(n & 1); n >>= 1; } };
+  const tick = () => { if (--left === 0) { left = 2 ** bits; bits++; } };
+  const flush = () => {
+    if (fresh.has(w)) { const c = w.charCodeAt(0); emit(c < 256 ? 0 : 1, bits); emit(c, c < 256 ? 8 : 16); tick(); fresh.delete(w); } else emit(dict.get(w), bits);
+    tick();
+  };
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    if (!dict.has(c)) { dict.set(c, size++); fresh.add(c); }
+    if (dict.has(w + c)) w += c; else { flush(); dict.set(w + c, size++); w = c; }
+  }
+  if (w) flush();
+  emit(2, bits);
+  do bit(0); while (pos !== 0);
+  return out.join("") + "=".repeat((4 - out.length % 4) % 4);
+}
+function lzDecompress(s) {
+  s = s.replace(/\s|=+$/g, ""); let idx = 0, val = B64.indexOf(s[idx++]), mask = 32;
+  const read = k => { let r = 0; for (let i = 0; i < k; i++) { if (val & mask) r |= 1 << i; mask >>= 1; if (!mask) { mask = 32; val = idx < s.length ? B64.indexOf(s[idx]) : 0; idx++; if (idx > s.length + 2) return null; } } return r; };
+  const dict = [0, 1, 2]; let bits = 3, left = 4, c = read(2);
+  if (c === 2) return ""; if (c === null || c > 1) return null;
+  let w = String.fromCharCode(read(c ? 16 : 8)); dict[3] = w; const out = [w];
+  for (;;) {
+    c = read(bits); if (c === null) return null;
+    if (c === 2) return out.join("");
+    if (c < 2) { dict.push(String.fromCharCode(read(c ? 16 : 8))); c = dict.length - 1; if (--left === 0) left = 2 ** bits++; }
+    const e = dict[c] ?? (c === dict.length ? w + w[0] : null); if (e === null) return null;
+    out.push(e); dict.push(w + e[0]); w = e; if (--left === 0) left = 2 ** bits++;
+  }
+}
+
+/* ---------- 压缩与 JSON ---------- */
+const pipe = async (b, s) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(s)).arrayBuffer());
+const inflate = (b, k) => pipe(b, new DecompressionStream(k)), deflate = (b, k) => pipe(b, new CompressionStream(k));
+const isRaw = v => typeof JSON.isRawJSON === "function" && JSON.isRawJSON(v);
+// 保留 JS 无法精确表示的数字原文（64 位 ID、1.0 等）
+const jsonParse = s => JSON.parse(s, (k, v, c) => typeof v === "number" && c && c.source !== undefined && String(v) !== c.source && JSON.rawJSON ? JSON.rawJSON(c.source) : v);
+function jsonDoc(text) {
+  const root = jsonParse(text); if (root === null || typeof root !== "object") throw new Error("不是 JSON 对象");
+  const ind = /^\s*[\[{]\r?\n([ \t]+)/.exec(text), crlf = /\r\n/.test(text), tail = /\s*$/.exec(text)[0];
+  return { lang: "json", root, text: () => { let s = JSON.stringify(root, null, ind ? ind[1] : 0); if (crlf) s = s.replace(/\n/g, "\r\n"); return s + tail; } };
+}
+
+/* ---------- Python pickle（Ren'Py）：只解析、不执行；修改时只替换那一个值的字节 ---------- */
+class PLeaf { constructor(type, val) { this.type = type; this.val = val; } }
+class PObj { constructor(t, name) { this.t = t; this.name = name || ""; this.items = []; this.pairs = []; this.args = null; this.state = null; } }
+const be64 = f => { const b = new Uint8Array(8); new DataView(b.buffer).setFloat64(0, f); return b; };
+const leInt = b => { let n = 0n; for (let i = b.length - 1; i >= 0; i--) n = n * 256n + BigInt(b[i]); return b.length && b[b.length - 1] > 127 ? n - (1n << BigInt(8 * b.length)) : n; };
+function pyLeafBytes(l, op) {
+  if (l.type === "bool") return [l.val ? 0x88 : 0x89];
+  if (l.type === "float") return [0x47, ...be64(l.val)];
+  if (l.type === "str") { const b = enc(l.val), n = b.length; return [/[TUS]/.test(op) ? 0x54 : 0x58, n & 255, n >> 8 & 255, n >> 16 & 255, n >>> 24, ...b]; }
+  let n = BigInt(l.val); const long = op === "\x8a" || op === "\x8b" || op === "L"; // Python 2 区分 int 和 long
+  if (!long && n >= -(2n ** 31n) && n < 2n ** 31n) { const x = Number(n); return [0x4a, x & 255, x >> 8 & 255, x >> 16 & 255, x >>> 24]; }
+  let k = 1; while (n < -(1n << BigInt(8 * k - 1)) || n >= 1n << BigInt(8 * k - 1)) k++;
+  if (k > 255) throw new Error("数字太大"); n = BigInt.asUintN(8 * k, n); const o = [0x8a, k];
+  for (let i = 0; i < k; i++) { o.push(Number(n & 255n)); n >>= 8n; } return o;
+}
+function pickleLoad(d) {
+  const dv = new DataView(d.buffer, d.byteOffset, d.length), sites = [], frames = [], memo = new Map(), marks = []; let st = [], p = 0;
+  const need = n => { if (n < 0 || p + n > d.length) throw new Error("Python 数据不完整"); p += n; return p - n; };
+  const u8 = () => d[need(1)], u16 = () => dv.getUint16(need(2), true), u32 = () => dv.getUint32(need(4), true), i32 = () => dv.getInt32(need(4), true);
+  const u64 = () => { const n = Number(dv.getBigUint64(need(8), true)); if (!Number.isSafeInteger(n)) throw new Error("Python 数据损坏"); return n; };
+  const raw = n => { const s = need(n); return d.subarray(s, s + n); };
+  const line = () => { const e = d.indexOf(10, p); if (e < 0) throw new Error("Python 数据不完整"); const s = utf8(d.subarray(p, e)); p = e + 1; return s; };
+  const text = (b, py2) => { try { return new PLeaf("str", utf8(b)); } catch { return new PLeaf("bytes", b.length); } };
+  const pop = () => { if (!st.length) throw new Error("Python 数据损坏"); return st.pop(); }, top = () => { if (!st.length) throw new Error("Python 数据损坏"); return st[st.length - 1]; };
+  const toMark = () => { if (!marks.length) throw new Error("Python 数据损坏"); return st.splice(marks.pop()); };
+  const push = v => st.push({ v, site: null });
+  const make = (t, items) => { const o = new PObj(t); o.items = items; push(o); };
+  const two = a => { const r = []; for (let i = 0; i + 1 < a.length; i += 2) r.push([a[i], a[i + 1]]); return r; };
+  const target = () => { const o = top().v; if (!(o instanceof PObj)) throw new Error("Python 数据损坏"); return o; };
+  const many = (o, a) => { for (const x of a) o.push(x); };
+  const call = (cls, args) => { const o = new PObj("obj", cls.v instanceof PObj ? cls.v.name : "?"); if (!(args.v instanceof PObj && !args.v.items.length)) o.args = args; push(o); };
+  const putMemo = k => { const s = top(); memo.set(k, s.v); if (s.site) s.site.put = p; };
+  for (;;) {
+    const s = p, c = u8(), op = String.fromCharCode(c); let l = null, fresh = true;
+    switch (op) {
+      case "\x80": if (u8() > 5) throw new Error("Python 序列化版本太新"); continue;
+      case "\x95": u64(); frames.push([s, p]); continue;
+      case ".": { const r = pop(); return { root: r.v, sites, frames }; }
+      case "(": marks.push(st.length); continue;
+      case "0": if (marks.length && marks[marks.length - 1] === st.length) marks.pop(); else pop(); continue;
+      case "1": toMark(); continue;
+      case "2": push(top().v); continue;
+      case "N": l = new PLeaf("none", null); break;
+      case "\x88": case "\x89": l = new PLeaf("bool", c === 0x88); break;
+      case "K": l = new PLeaf("int", String(u8())); break;
+      case "M": l = new PLeaf("int", String(u16())); break;
+      case "J": l = new PLeaf("int", String(i32())); break;
+      case "I": { const t = line(); l = t === "01" || t === "00" ? new PLeaf("bool", t === "01") : new PLeaf("int", String(BigInt(t))); break; }
+      case "L": l = new PLeaf("int", String(BigInt(line().replace(/L$/, "")))); break;
+      case "\x8a": l = new PLeaf("int", String(leInt(raw(u8())))); break;
+      case "\x8b": l = new PLeaf("int", String(leInt(raw(i32())))); break;
+      case "G": l = new PLeaf("float", dv.getFloat64(need(8))); break;
+      case "F": l = new PLeaf("float", Number(line())); break;
+      case "X": l = text(raw(u32())); break;
+      case "\x8c": l = text(raw(u8())); break;
+      case "\x8d": l = text(raw(u64())); break;
+      case "T": l = text(raw(i32())); break;
+      case "U": l = text(raw(u8())); break;
+      case "V": l = new PLeaf("str", line().replace(/\\u([0-9a-f]{4})|\\U([0-9a-f]{8})/gi, (m, a, b) => String.fromCodePoint(parseInt(a || b, 16)))); break;
+      case "S": l = new PLeaf("str", line().slice(1, -1)); if (l.val.includes("\\")) l.type = "bytes"; break;
+      case "B": l = new PLeaf("bytes", raw(u32()).length); break;
+      case "C": l = new PLeaf("bytes", raw(u8()).length); break;
+      case "\x8e": case "\x96": l = new PLeaf("bytes", raw(u64()).length); break;
+      case "g": case "h": case "j": { const k = op === "g" ? Number(line()) : op === "h" ? u8() : u32(); if (!memo.has(k)) throw new Error("Python 数据损坏"); l = memo.get(k); fresh = false; break; }
+      case "p": putMemo(Number(line())); continue;
+      case "q": putMemo(u8()); continue;
+      case "r": putMemo(u32()); continue;
+      case "\x94": putMemo(memo.size); continue;
+      case ")": make("tuple", []); continue;
+      case "]": make("list", []); continue;
+      case "}": make("dict", []); continue;
+      case "\x8f": make("set", []); continue;
+      case "\x85": make("tuple", [pop()]); continue;
+      case "\x86": { const b = pop(), a = pop(); make("tuple", [a, b]); continue; }
+      case "\x87": { const e = pop(), b = pop(), a = pop(); make("tuple", [a, b, e]); continue; }
+      case "t": make("tuple", toMark()); continue;
+      case "l": make("list", toMark()); continue;
+      case "\x91": make("set", toMark()); continue;
+      case "d": { const a = toMark(); make("dict", []); target().pairs = two(a); continue; }
+      case "a": { const x = pop(); target().items.push(x); continue; }
+      case "e": case "\x90": { const a = toMark(); many(target().items, a); continue; }
+      case "s": { const v = pop(), k = pop(); target().pairs.push([k, v]); continue; }
+      case "u": { const a = toMark(); many(target().pairs, two(a)); continue; }
+      case "b": { const x = pop(); target().state = x; continue; }
+      case "c": { const m = line(); push(new PObj("global", m + "." + line())); continue; }
+      case "\x93": { const n = pop(), m = pop(); push(new PObj("global", m.v.val + "." + n.v.val)); continue; }
+      case "R": case "\x81": { const a = pop(); call(pop(), a); continue; }
+      case "\x92": { const kw = pop(), a = pop(); call(pop(), a); target().pairs = []; target().state = kw; continue; }
+      case "o": case "i": { const n = op === "i" ? { v: new PObj("global", line() + "." + line()) } : null, a = toMark(), t = new PObj("tuple"); const cls = n || a.shift(); t.items = a; call(cls, { v: t, site: null }); continue; }
+      case "P": push(new PLeaf("bytes", line().length)); continue;
+      case "Q": pop(); push(new PLeaf("bytes", 0)); continue;
+      default: throw new Error("不支持的 Python 数据指令 0x" + c.toString(16));
+    }
+    const slot = { v: l, site: null };
+    if (l instanceof PLeaf) { slot.site = { s, e: p, op: fresh ? op : l.op || "X", put: 0, edit: null }; if (fresh) l.op = op; sites.push(slot.site); }
+    st.push(slot);
+  }
+}
+function pickleDump(d, { sites, frames }) {
+  const cuts = [];
+  for (const x of sites) if (x.edit) { const b = pyLeafBytes(x.edit, x.op); cuts.push(x.put ? [x.put, x.put, [0x30, ...b]] : [x.s, x.e, b]); } // 被别处引用的值保留原样，弹出后换成新值
+  if (!cuts.length) return d;
+  for (const [s, e] of frames) cuts.push([s, e, []]); // 分帧长度会变，去掉分帧标记是合法的
+  cuts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const parts = []; let p = 0; for (const [s, e, b] of cuts) { parts.push(d.subarray(p, s), Uint8Array.from(b)); p = e; } parts.push(d.subarray(p));
+  const out = new Uint8Array(parts.reduce((n, x) => n + x.length, 0)); let o = 0; for (const x of parts) { out.set(x, o); o += x.length; } return out;
+}
+const pyGet = (o, k) => { // 对象属性或字典键
+  if (!(o instanceof PObj)) return undefined;
+  const src = [o]; if (o.state && o.state.v instanceof PObj) { if (o.state.v.t === "tuple") o.state.v.items.forEach(x => src.push(x.v)); else src.push(o.state.v); }
+  for (const s of src) if (s instanceof PObj) { const f = s.pairs.find(x => x[0].v instanceof PLeaf && x[0].v.val === k); if (f) return f[1].v; }
+};
+const pyName = o => { for (const k of ["name", "_name", "title", "label"]) { const v = pyGet(o, k); if (v instanceof PLeaf && v.type === "str" && v.val) return v.val; } return ""; };
+
+/* ---------- ZIP（只替换需要改的成员，其余原样搬过去） ---------- */
+const CRC = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? n >>> 1 ^ 0xEDB88320 : n >>> 1; return n; });
+const crc32 = b => { let c = -1; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ c >>> 8; return (c ^ -1) >>> 0; };
+function zipRead(d) {
+  const v = new DataView(d.buffer, d.byteOffset, d.length); let e = d.length - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error("ZIP 文件不完整"); const out = []; let p = v.getUint32(e + 16, true);
+  for (let i = v.getUint16(e + 10, true); i > 0; i--) {
+    if (v.getUint32(p, true) !== 0x02014b50) throw new Error("ZIP 目录损坏");
+    const g = o => v.getUint16(p + o, true), w = o => v.getUint32(p + o, true), n = g(28), at = w(42), start = at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true);
+    if (w(20) === 0xffffffff || start + w(20) > d.length) throw new Error("ZIP 文件损坏或太大");
+    out.push({ raw: d.slice(p + 46, p + 46 + n), name: latin(d.subarray(p + 46, p + 46 + n)), flags: g(8) & ~8, method: g(10), time: w(12), crc: w(16), size: w(24), attr: w(38), data: d.subarray(start, start + w(20)) });
+    p += 46 + n + g(30) + g(32);
+  }
+  return out;
+}
+const zipGet = async m => { const b = m.method === 0 ? m.data : m.method === 8 ? await inflate(m.data, "deflate-raw") : null; if (!b || crc32(b) !== m.crc) throw new Error("存档里的 " + m.name + " 损坏"); return b; };
+function zipWrite(list) {
+  const parts = [], dir = []; let off = 0, dl = 0;
+  const head = (n, f) => { const b = new Uint8Array(n), v = new DataView(b.buffer); f((o, x) => v.setUint16(o, x, true), (o, x) => v.setUint32(o, x, true)); return b; };
+  for (const m of list) {
+    const common = (s, w, o) => { s(o, 20); s(o + 2, m.flags); s(o + 4, m.method); w(o + 6, m.time); w(o + 10, m.crc); w(o + 14, m.data.length); w(o + 18, m.size); s(o + 22, m.raw.length); };
+    parts.push(head(30, (s, w) => { w(0, 0x04034b50); common(s, w, 4); }), m.raw, m.data);
+    dir.push(head(46, (s, w) => { w(0, 0x02014b50); s(4, 20); common(s, w, 6); w(38, m.attr); w(42, off); }), m.raw);
+    off += 30 + m.raw.length + m.data.length; dl += 46 + m.raw.length;
+  }
+  const end = head(22, (s, w) => { w(0, 0x06054b50); s(8, list.length); s(10, list.length); w(12, dl); w(16, off); });
+  const all = [...parts, ...dir, end], out = new Uint8Array(off + dl + 22); let o = 0; for (const x of all) { out.set(x, o); o += x.length; } return out;
+}
+async function renpyDecode(b) {
+  const zip = zipRead(b), log = zip.find(m => m.name === "log"); if (!log) throw new Error("这是 ZIP 文件，但不是 Ren'Py 存档");
+  const d = await zipGet(log), pk = pickleLoad(d), pair = pk.root; if (!(pair instanceof PObj) || pair.t !== "tuple" || !(pair.items[0].v instanceof PObj)) throw new Error("Ren'Py 存档结构和预期不同");
+  const ver = zip.find(m => m.name === "renpy_version"), signed = zip.some(m => m.name === "signatures" && m.size > 0), undone = new Set();
+  const hist = pyGet(pair.items[1].v, "log"); // 读档时游戏会退回到最后一个检查点，期间变动过的变量会被还原
+  if (hist instanceof PObj) for (let i = hist.items.length - 1; i >= 0; i--) {
+    const e = hist.items[i].v, s = pyGet(e, "stores"); if (s instanceof PObj) for (const [k, v] of s.pairs) if (v.v instanceof PObj) for (const [n] of v.v.pairs) undone.add(k.v.val + "." + n.v.val);
+    const h = pyGet(e, "hard_checkpoint"); if (h && h.val) break;
+  }
+  return { lang: "pickle", root: pair.items[0].v, undone, label: "Ren'Py 存档" + (ver ? "（" + latin(await zipGet(ver)).replace(/^Ren'Py /, "") + "）" : ""),
+    note: signed ? "游戏读取改过的存档时，会提示它来自未知设备，问你是否信任。这是正常的，因为修改后原来的签名就失效了，选「是」即可读取。" : "",
+    encode: async () => {
+      const n = pickleDump(d, pk); if (n === d) return b;
+      const m = { ...log, method: 8, crc: crc32(n), size: n.length, data: await deflate(n, "deflate-raw") };
+      return zipWrite(zip.filter(x => x.name !== "signatures").map(x => x === log ? m : x)); // 签名已失效；留着会被游戏直接拒绝
+    } };
+}
+async function trailing(b) { // zlib 数据后面还跟着别的内容时，返回能解出来的部分
+  const r = new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate")).getReader(), first = [];
+  try { for (;;) { const { done, value } = await r.read(); if (done) return null; if (!first.length) first.push(value); } } catch { return first[0] || null; }
+}
+
+/* ---------- 自动识别 ---------- */
+const MAGIC = [["SQLite format 3", "SQLite 数据库"], ["GVAS", "虚幻引擎（GVAS）"], ["UnityFS", "Unity 资源包"], ["RSRC", "Godot 二进制资源"], ["GDEC", "Godot 加密存档"], ["\x00\xbf", "Flash .sol"], ["\x0bLcfSaveData", "RPG Maker 2000/2003"], ["BZh", "BZip2"], ["\x28\xb5\x2f\xfd", "Zstd"], ["\x00\x01\x00\x00\x00\xff\xff\xff\xff", ".NET BinaryFormatter（旧版 Unity）"]];
+async function decode(b, depth = 0) {
+  if (!b.length) throw new Error("文件是空的");
+  if (depth > 4) throw new Error("嵌套层数太多");
+  const wrapped = async (inner, name, back) => { const d = await decode(inner, depth + 1); return { ...d, label: d.label + "，" + name, encode: async () => back(await d.encode()) }; };
+  if (b[0] === 4 && b[1] === 8) {
+    const root = rubyLoad(b), same = rubyDump(root);
+    return { lang: "ruby", root, label: "RPG Maker XP / VX / VX Ace", exact: same.length === b.length && same.every((x, i) => x === b[i]), encode: async () => rubyDump(root) };
+  }
+  if (b[0] === 0x1f && b[1] === 0x8b) return wrapped(await inflate(b, "gzip"), "GZip 压缩", x => deflate(x, "gzip"));
+  if (b[0] === 0x50 && b[1] === 0x4b && b[2] === 3 && b[3] === 4) return renpyDecode(b);
+  if (b[0] === 0x80 && b[1] >= 2 && b[1] <= 5) { const pk = pickleLoad(b); if (pk.root instanceof PObj) return { lang: "pickle", root: pk.root, undone: new Set(), label: "Python 数据（Ren'Py persistent 等）", note: "", encode: async () => pickleDump(b, pk) }; }
+  if ((b[0] & 15) === 8 && (b[0] * 256 + b[1]) % 31 === 0) { let r = null; try { r = await inflate(b, "deflate"); } catch { } if (r) return wrapped(r, "Zlib 压缩", x => deflate(x, "deflate")); const t = await trailing(b); if (t && t[0] === 0x80) throw new Error("这是新版 Ren'Py 的 persistent（全局数据），带有签名，改过之后游戏会忽略它，所以不支持修改。普通的 .save 存档可以修改。"); }
+  const head = latin(b.subarray(0, 32)), known = MAGIC.find(([m]) => head.startsWith(m));
+  if (known) throw new Error("识别出是「" + known[1] + "」，这个版本还不支持修改");
+  let s = null, u16 = b[0] === 0xff && b[1] === 0xfe;
+  try { s = u16 ? new TextDecoder("utf-16le", { fatal: true, ignoreBOM: true }).decode(b) : utf8(b); } catch { }
+  if (s === null || /[\x00-\x08\x0e-\x1a]/.test(s.slice(0, 2000)) && s[0] !== "x") throw new Error("认不出这个格式，可能是加密或引擎专用的二进制存档");
+  const bom = s[0] === "\ufeff" ? "\ufeff" : "", body = s.slice(bom.length);
+  const pack = t => { t = bom + t; if (!u16) return enc(t); const o = new Uint8Array(t.length * 2); for (let i = 0; i < t.length; i++) { o[2 * i] = t.charCodeAt(i) & 255; o[2 * i + 1] = t.charCodeAt(i) >> 8; } return o; };
+  const label = r => r.party && r.actors ? "RPG Maker MV / MZ" : "JSON";
+  if (/^\s*[\[{]/.test(body)) { let d = null; try { d = jsonDoc(body); } catch { } if (d) return { ...d, label: label(d.root), encode: async () => pack(d.text()) }; }
+  if (s[0] === "x" && !/[^\x00-\xff]/.test(s)) { // MZ：zlib 字节被当作字符存成 UTF-8
+    let r = null; try { r = await inflate(unlatin(s), "deflate"); } catch { }
+    if (r) { const d = jsonDoc(utf8(r)); return { ...d, label: "RPG Maker MZ", encode: async () => enc(latin(await deflate(enc(d.text()), "deflate"))) }; }
+  }
+  const t = body.trim();
+  if (t.length > 8 && /^[A-Za-z0-9+/\s]+=*$/.test(t)) {
+    let d = null; try { d = jsonDoc(lzDecompress(t)); } catch { }
+    if (d) return { ...d, label: label(d.root) + "，LZString 压缩", encode: async () => pack(lzCompress(d.text())) };
+    let r = null; try { r = unlatin(atob(t.replace(/\s/g, ""))); } catch { }
+    if (r) try { const x = await decode(r, depth + 1); if (x.lang !== "text") return { ...x, label: x.label + "，Base64", encode: async () => pack(btoa(latin(await x.encode()))) }; } catch { }
+  }
+  const o = { lang: "text", root: s, label: "文本" }; o.encode = async () => { const v = o.root.slice(bom.length); return pack(v); }; return o;
+}
+
+/* ---------- 统一读取 Ruby / JSON 对象 ---------- */
+const isR = o => o instanceof RNode;
+const camel = k => k.replace(/_(\w)/g, (m, c) => c.toUpperCase());
+function get(o, k) { // 数据库对象：@name / name；存档对象：@gold / _gold
+  if (o === null || o === undefined) return undefined;
+  if (isR(o)) return o.iv ? (o.iv.find(p => p[0].name === "@" + k) || [])[1] : undefined;
+  const c = camel(k); return c in o ? o[c] : o["_" + c];
+}
+function set(o, k, v) {
+  if (isR(o)) { const p = o.iv.find(p => p[0].name === "@" + k); if (p) p[1] = v; else o.iv.push([new RSym("@" + k), v]); }
+  else { const c = camel(k); o[c in o && !("_" + c in o) ? c : "_" + c] = v; }
+}
+const list = x => isR(x) ? (x.t === "[" ? x.v : []) : Array.isArray(x) ? x : x && Array.isArray(x["@a"]) ? x["@a"] : [];
+const pairs = x => isR(x) ? (x.t === "{" || x.t === "}" ? x.v : []) : Array.isArray(x) ? [...x.entries()] : x && typeof x === "object" ? Object.entries(x).filter(([k]) => k[0] !== "@") : [];
+const str = v => isR(v) ? (v.t === '"' ? rText(v) || "" : "") : typeof v === "string" ? v : "";
+const num = v => typeof v === "number" ? v : isRaw(v) ? Number(v.rawJSON) : isR(v) && v.t === "l" ? Number(rBig(v)) : isR(v) && v.t === "f" ? parseFloat(latin(v.v)) : NaN;
+function putPair(o, id, v) { // v 为 null 时删除
+  if (isR(o)) { const i = o.v.findIndex(p => p[0] === id); if (v === null) { if (i >= 0) o.v.splice(i, 1); } else if (i >= 0) o.v[i][1] = v; else o.v.push([id, v]); }
+  else if (v === null) delete o[id]; else o[id] = v;
+}
+const mkInt = (ruby, text) => { if (!/^-?\d+$/.test(text)) throw new Error("请输入整数"); const b = BigInt(text); if (ruby) return rInt(b); const n = Number(b); return Number.isSafeInteger(n) ? n : JSON.rawJSON(text); };
+
+/* ---------- 游戏数据库：编号 -> 游戏内名称 ---------- */
+const DBFILES = /^(actors|items|weapons|armors|skills|classes|states|system|mapinfos|map\d+)\.(json|rxdata|rvdata|rvdata2)$/i;
+async function readArchive(file) { // Game.rgssad / rgss2a / rgss3a；只读取需要的片段
+  const part = async (a, n) => new Uint8Array(await file.slice(a, a + n).arrayBuffer());
+  const u32 = (d, p) => (d[p] | d[p + 1] << 8 | d[p + 2] << 16 | d[p + 3] << 24) >>> 0, next = k => (Math.imul(k, 7) + 3) >>> 0;
+  const h = await part(0, 12); if (latin(h.subarray(0, 7)) !== "RGSSAD\0") throw new Error("不是 RPG Maker 资源包");
+  const out = {}, todo = [];
+  const base = n => n.replace(/\\/g, "/").toLowerCase();
+  const nameOf = raw => { try { return utf8(raw); } catch { return latin(raw); } };
+  if (h[7] === 3) {
+    const key = (Math.imul(u32(h, 8), 9) + 3) >>> 0; let p = 12;
+    for (;;) {
+      const e = await part(p, 1040); if (e.length < 16) break;
+      const [off, size, k, n] = [0, 4, 8, 12].map(i => (u32(e, i) ^ key) >>> 0); if (!off) break;
+      if (n > 1024) throw new Error("资源包目录损坏");
+      todo.push([base(nameOf(e.slice(16, 16 + n).map((x, i) => x ^ (key >>> 8 * (i % 4)) & 255))), off, size, k]); p += 16 + n;
+    }
+  } else {
+    let p = 8, k = 0xDEADCAFE;
+    while (p < file.size) {
+      const e = await part(p, 1040), n = (u32(e, 0) ^ k) >>> 0; k = next(k); if (n > 1024) throw new Error("资源包目录损坏");
+      const nm = e.slice(4, 4 + n); for (let i = 0; i < n; i++) { nm[i] ^= k & 255; k = next(k); }
+      const size = (u32(e, 4 + n) ^ k) >>> 0; k = next(k); todo.push([base(nameOf(nm)), p + 8 + n, size, k]); p += 8 + n + size;
+    }
+  }
+  for (const [n, off, size, key] of todo) {
+    const short = n.split("/").pop(); if (!n.startsWith("data/") || !DBFILES.test(short)) continue;
+    const d = await part(off, size); let k = key;
+    for (let i = 0; i < size; i++) { d[i] ^= k >>> 8 * (i % 4); if (i % 4 === 3) k = next(k); }
+    out[short] = d;
+  }
+  return out;
+}
+async function buildNames(files, fallbackTitle) { // files: {"items.json": Uint8Array}
+  const db = { items: {}, weapons: {}, armors: {}, skills: {}, classes: {}, states: {}, variables: {}, switches: {}, maps: {}, events: {}, params: [], stats: {}, exp: {}, maxlv: {}, currency: "", title: fallbackTitle || "", version: null };
+  for (const [fn, bytes] of Object.entries(files)) {
+    const base = fn.split(".")[0].toLowerCase(); let root;
+    try { const d = await decode(bytes); root = d.lang === "ruby" ? d.root[0] : d.root; } catch { continue; }
+    if (base === "system") {
+      for (const k of ["variables", "switches"]) list(get(root, k)).forEach((x, i) => { if (str(x)) db[k][i] = str(x); });
+      const terms = get(root, "terms") || get(root, "words");
+      db.params = list(get(terms, "params")).map(str);
+      for (const [k, v] of isR(terms) && terms.iv ? terms.iv : []) if (str(v)) db.stats[k.name.slice(1)] = str(v);
+      const basic = list(get(terms, "basic")).map(str); if (basic.length) Object.assign(db.stats, { level: basic[0], hp: basic[2], mp: basic[4], tp: basic[6] });
+      db.currency = str(get(root, "currency_unit")) || db.stats.gold || "";
+      db.title = str(get(root, "game_title")) || db.title;
+      db.version = get(root, "version_id") ?? get(root, "magic_number") ?? null;
+    } else if (base === "mapinfos") for (const [i, m] of pairs(root)) { if (m) db.maps[i] = str(get(m, "name")); }
+    else if (/^map\d+$/.test(base)) { const id = +base.slice(3); for (const [i, e] of pairs(get(root, "events"))) if (e && str(get(e, "name"))) db.events[id + "," + i] = str(get(e, "name")); }
+    else if (base === "actors") list(root).forEach(x => { const n = x && num(get(x, "max_level") ?? get(x, "final_level")); if (n > 0) db.maxlv[get(x, "id")] = n; });
+    else list(root).forEach(x => {
+      if (!x) return; const id = get(x, "id"), n = str(get(x, "name"));
+      if (n) db[base][id] = [n, str(get(x, "description"))];
+      if (base === "classes" && list(get(x, "exp_params")).length) db.exp[id] = list(get(x, "exp_params")).map(num);
+    });
+  }
+  return db;
+}
+const expFor = ([b, x, a, c], l) => Math.round(b * (l - 1) ** (0.9 + a / 250) * l * (l + 1) / (6 + l ** 2 / 50 / c) + (l - 1) * x);
+
+/* ---------- 从存档中找出常用内容 ---------- */
+function model(doc) {
+  if (doc.lang === "text" || doc.lang === "pickle") return null;
+  const ruby = doc.lang === "ruby", top = {};
+  if (ruby) { for (const d of doc.root) for (const o of isR(d) && d.t === "{" ? d.v.map(p => p[1]) : [d]) if (isR(o) && o.t === "o") top[o.cls.name] = o; }
+  else { const r = doc.root; Object.assign(top, { Game_Party: r.party, Game_Actors: r.actors, Game_Variables: r.variables, Game_Switches: r.switches, Game_SelfSwitches: r.selfSwitches, Game_System: r.system }); }
+  const party = top.Game_Party; if (!party || get(party, "gold") === undefined) return null;
+  const data = o => o && get(o, "data"), members = list(get(party, "actors")), all = list(data(top.Game_Actors)).filter(Boolean);
+  const inParty = members.map(m => typeof m === "number" ? all.find(a => get(a, "actor_id") === m) : m).filter(Boolean);
+  return { ruby, party, actors: inParty, others: all.filter(a => !inParty.includes(a)), bags: { items: get(party, "items"), weapons: get(party, "weapons"), armors: get(party, "armors") }, variables: data(top.Game_Variables), switches: data(top.Game_Switches), self: data(top.Game_SelfSwitches), version: get(top.Game_System, "version_id") ?? get(top.Game_System, "magic_number") ?? null };
+}
+function setLevel(m, a, lv, db) { // 返回是否同步了经验值；不同步时下次获得经验会被降级
+  set(a, "level", lv);
+  const cls = get(a, "class_id"), exp = get(a, "exp"), table = list(get(a, "exp_list"));
+  if (typeof exp === "number" && typeof table[lv] === "number") { set(a, "exp", table[lv]); return true; }
+  if (exp && typeof exp === "object" && db && db.exp[cls]) { putPair(exp, cls, mkInt(m.ruby, String(expFor(db.exp[cls], lv)))); return true; }
+  return false;
+}
+function setAt(arr, i, v) { const a = list(arr); while (a.length <= i) a.push(null); a[i] = v; }
+
+/* ---------- 通用树：任何可编辑的值 ---------- */
+function leaf(v) {
+  if (v === null || v === undefined) return { kind: "ro", text: "（空）" };
+  if (typeof v === "boolean") return { kind: "bool", text: String(v) };
+  if (typeof v === "number") return { kind: "num", text: String(v) };
+  if (typeof v === "string") return { kind: "str", text: v };
+  if (isRaw(v)) return { kind: "num", text: v.rawJSON };
+  if (v instanceof PLeaf) return v.type === "none" ? { kind: "ro", text: "（空）" } : v.type === "bytes" ? { kind: "ro", text: "（二进制）" } : v.type === "float" && !Number.isFinite(v.val) ? { kind: "ro", text: String(v.val) } : { kind: { int: "num", float: "num", str: "str", bool: "bool" }[v.type], text: String(v.val) };
+  if (v instanceof PObj) return v.t === "global" ? { kind: "ro", text: v.name } : null;
+  if (v instanceof RSym) return { kind: "ro", text: ":" + v.name };
+  if (isR(v)) {
+    if (v.t === "f") return { kind: "num", text: latin(v.v).split("\0")[0] };
+    if (v.t === "l") return { kind: "num", text: String(rBig(v)) };
+    if (v.t === '"') { const s = rText(v); return s === null ? { kind: "ro", text: "（非 UTF-8 文字）" } : { kind: "str", text: s }; }
+    if ("cmM".includes(v.t)) return { kind: "ro", text: latin(v.v) };
+    if (v.t === "u" || v.t === "/") return { kind: "ro", text: "（二进制 " + (v.cls ? v.cls.name : "") + "）" };
+  }
+  return null;
+}
+function parseLeaf(old, text) {
+  if (old instanceof PLeaf) {
+    if (old.type === "bool") return new PLeaf("bool", text === true || text === "true");
+    if (old.type === "int") { if (!/^-?\d+$/.test(text.trim())) throw new Error("请输入整数"); return new PLeaf("int", String(BigInt(text.trim()))); }
+    if (old.type === "float") { if (!text.trim() || !Number.isFinite(Number(text))) throw new Error("请输入数字"); return new PLeaf("float", Number(text)); }
+    return new PLeaf("str", text);
+  }
+  if (typeof old === "boolean") return text === "true" || text === true;
+  if (typeof old === "string") return text;
+  if (isR(old) && old.t === '"') { old.v = enc(text); return old; }
+  if (isR(old) && old.t === "f") { if (!text.trim() || !Number.isFinite(Number(text))) throw new Error("请输入数字"); const n = new RNode("f"); n.v = enc(String(Number(text))); return n; }
+  if (isR(old)) return mkInt(true, text);
+  if (parseLeaf.ruby) return mkInt(true, text);
+  if (!/^-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?$/.test(text)) throw new Error("请输入数字");
+  return String(Number(text)) === text ? Number(text) : JSON.rawJSON(text);
+}
+function kids(v) { // [标签, 值, 写回函数]
+  if (v instanceof PObj) {
+    const w = s => n => { if (!s.site) throw new Error("这个值不能修改"); s.v = n; s.site.edit = n; }, o = v.items.map((s, i) => [String(i), s.v, w(s)]);
+    for (const [k, s] of v.pairs) o.push([keyText(k.v), s.v, w(s)]);
+    if (v.args) o.push(["（构造参数）", v.args.v, w(v.args)]);
+    const st = v.state && v.state.v; if (st instanceof PObj && !st.name) { if (st.t === "tuple") o.push(...st.items.flatMap(s => s.v instanceof PObj && s.v.t === "dict" ? kids(s.v) : [])); else o.push(...kids(st)); } else if (st) o.push(["（状态）", st, w(v.state)]);
+    return o;
+  }
+  if (isR(v)) {
+    if (v.t === "[") return v.v.map((x, i) => [String(i), x, n => v.v[i] = n]);
+    if (v.t === "{" || v.t === "}") return v.v.map(p => [keyText(p[0]), p[1], n => p[1] = n]);
+    if (v.t === "o") return v.iv.map(p => [p[0].name, p[1], n => p[1] = n]);
+    if (v.t === "S") return v.v.map(p => [p[0].name, p[1], n => p[1] = n]);
+    return v.t === "U" ? [["data", v.v, n => v.v = n]] : [];
+  }
+  return Array.isArray(v) ? v.map((x, i) => [String(i), x, n => v[i] = n]) : Object.keys(v).map(k => [k, v[k], n => v[k] = n]);
+}
+const keyText = k => k instanceof PObj && k.t === "tuple" ? k.items.map(x => keyText(x.v)).join(",") : isR(k) && k.t === "[" ? k.v.map(keyText).join(",") : (leaf(k) || { text: "?" }).text;
+/* ---------- 刷新：把「原存档 -> 我改过的」之间的差异套用到游戏的新存档上 ---------- */
+function mergeEdits(base, mine, fresh) {
+  let done = 0, lost = 0; const todo = [[base, mine, fresh, ""]], seen = new Set();
+  const isArr = x => Array.isArray(x) || isR(x) && x.t === "[", isMap = x => isR(x) ? x.t === "{" || x.t === "}" : !!x && typeof x === "object" && !(x instanceof PObj) && !isRaw(x) && !Array.isArray(x);
+  const same = (a, b) => { const x = leaf(a), y = leaf(b); return !!x && !!y && x.kind === y.kind && x.text === y.text; };
+  for (let i = 0; i < todo.length; i++) {
+    const [b, m, f, name] = todo[i]; if (seen.has(m)) continue; seen.add(m);
+    if (isArr(m) && /skills$/.test(name)) { // 技能是编号的集合，按增减合并，不按位置
+      const B = list(b), M = list(m), F = list(f);
+      for (const x of M) if (!B.includes(x)) { done++; if (!F.includes(x)) F.push(x); }
+      for (const x of B) if (!M.includes(x)) { done++; const k = F.indexOf(x); if (k >= 0) F.splice(k, 1); }
+      if (F.every(x => typeof x === "number")) F.sort((x, y) => x - y); continue;
+    }
+    const kb = new Map(kids(b).map(x => [x[0], x])), kf = new Map(kids(f).map(x => [x[0], x])), km = kids(m), raw = isMap(m) ? new Map(pairs(m).map(([k]) => [keyText(k), k])) : null;
+    for (const [k, v] of km) {
+      const o = kb.get(k), n = kf.get(k), lv = leaf(v);
+      if (o && lv && same(o[1], v)) continue;
+      if (o && !lv) { if (!leaf(o[1])) { if (n && !leaf(n[1])) todo.push([o[1], v, n[1], k === "@a" ? name : k]); else if (hasEdits(o[1], v)) lost++; } continue; }
+      if (!lv || !o && lv.text === "（空）") continue; // 数组变长时补的空位
+      if (n) {
+        const ln = leaf(n[1]);
+        if (ln && ln.kind === lv.kind && ln.kind !== "ro") { n[2](parseLeaf(n[1], lv.text)); done++; }
+        else if (ln && !(m instanceof PObj)) { n[2](v); done++; } else lost++;
+      } else if (raw && raw.has(k)) { putPair(f, raw.get(k), v); done++; }
+      else if (isArr(m)) { setAt(f, Number(k), v); done++; } else lost++;
+    }
+    if (raw) { const now = new Set(km.map(x => x[0])); for (const [k] of pairs(b)) if (!now.has(keyText(k))) { putPair(f, k, null); done++; } }
+  }
+  return { done, lost };
+}
+function hasEdits(b, m) { // 两棵树是否有不同（新存档里已不存在的部分，只用来判断有没有丢失修改）
+  const todo = [[b, m]], seen = new Set();
+  for (let i = 0; i < todo.length; i++) { const [x, y] = todo[i]; if (seen.has(y)) continue; seen.add(y); const kx = kids(x), ky = kids(y); if (kx.length !== ky.length) return true;
+    for (let j = 0; j < ky.length; j++) { const p = leaf(kx[j][1]), q = leaf(ky[j][1]); if (!p !== !q || p && (p.kind !== q.kind || p.text !== q.text)) return true; if (!p) todo.push([kx[j][1], ky[j][1]]); } }
+  return false;
+}
+/* ---------- 改动记录：对照原存档，记住哪些值和原来不同 ---------- */
+const sameLeaf = (a, b) => { const x = leaf(a), y = leaf(b); return x && y ? x.kind === y.kind && x.text === y.text : !x && !y; };
+function diffOf(base, mine) {
+  const twin = new Map([[mine, base]]), changed = new Map(), sets = new Set(), cache = new Map(), todo = [[base, mine, ""]];
+  const put = (o, k, on) => { let s = changed.get(o); if (on) { if (!s) changed.set(o, s = new Set()); s.add(String(k)); } else if (s) { s.delete(String(k)); if (!s.size) changed.delete(o); } };
+  const was = (o, k) => { // 原值；技能列表按「有没有这个编号」比较，编号用数字传入
+    const b = twin.get(o); if (!b) return undefined; if (sets.has(o)) return typeof k === "number" ? { v: list(b).includes(k) } : undefined;
+    if (!cache.has(b)) cache.set(b, new Map(kids(b).map(x => [x[0], x[1]]))); return { v: cache.get(b).get(String(k)) };
+  };
+  const check = (o, k, v) => {
+    if (sets.has(o)) { const A = list(o), B = list(twin.get(o)); return put(o, "*", A.some(x => !B.includes(x)) || B.some(x => !A.includes(x))); }
+    const w = was(o, k); put(o, k, !w || !sameLeaf(w.v, v));
+  };
+  for (let i = 0; i < todo.length; i++) {
+    const [b, m, name] = todo[i];
+    if (/skills$/.test(name) && (Array.isArray(m) || isR(m) && m.t === "[") && [...list(b), ...list(m)].every(x => typeof x === "number")) { sets.add(m); check(m); continue; }
+    const kb = kids(b), km = kids(m), aligned = kb.length === km.length && kb.every((x, j) => x[0] === km[j][0]), left = aligned ? null : new Map(kb.map(x => [x[0], x[1]]));
+    km.forEach(([k, v], j) => {
+      const o = aligned ? kb[j][1] : left.get(k); if (left) left.delete(k);
+      if (!sameLeaf(o, v)) put(m, k, true); else if (!leaf(v) && !twin.has(v)) { twin.set(v, o); todo.push([o, v, k === "@a" ? name : k]); }
+    });
+    if (left) for (const [k, o] of left) if (!sameLeaf(o, undefined)) put(m, k, true);
+  }
+  return { twin, changed, was, check };
+}
+if (typeof module !== "undefined") module.exports = { diffOf, mergeEdits, rubyLoad, rubyDump, RNode, RSym, rInt, rBig, lzCompress, lzDecompress, decode, model, setLevel, setAt, get, set, list, pairs, putPair, mkInt, readArchive, buildNames, leaf, parseLeaf, kids, enc, latin, deflate, expFor, PObj, PLeaf, pickleLoad, pickleDump, pyGet, pyName, zipRead, zipGet };
+</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id), R = document.documentElement;
+const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) k in e ? e[k] = v : e.setAttribute(k, v); e.append(...kids.filter(x => x !== null && x !== undefined)); return e; };
+const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const keep = (k, v) => { try { if (v === undefined) return localStorage.getItem("se-" + k); localStorage.setItem("se-" + k, v); } catch { return null; } };
+
+/* ---- 中英文：中文原文就是键，英文在这张表里。{0} {1} 是要填的内容 ---- */
+const EN = {
+  // 固定文字
+  "存档修改器": "Save Editor", "名称来源": "Names from", "还原": "Reset", "刷新存档": "Reload save", "导出存档": "Export save", "游戏里的存档已经更新了。": "The game has written a newer save.", "载入最新存档": "Load newest save", "移动": "Move", "确定": "Select", "打开": "Open", "主界面": "Home", "白色模式": "Light mode", "深色模式": "Dark mode", "音效 开": "Sound on", "音效 关": "Sound off", "选择存档": "Choose a save", "选择游戏文件夹": "Game folder",
+  "和小助手说话": "Talk to the helper", "动手之前，先备份原存档哦。": "Back up your original save first!", "给我看看游戏文件夹，我就能认出物品的名字。": "Show me the game folder and I can read the item names.", "改过的地方会变成绿色，想反悔就点「撤销」。": "Edited values turn green. Changed your mind? Press Undo.", "点一张卡带，或把存档拖进来吧。": "Pick a cartridge, or drop a save here.",
+  "存档": "Saves", "点这里选择存档文件，或直接把它拖进来。": "Click to choose a save file, or drop one here.", "打开存档": "Open a save", "打开其他存档": "Open another save", "最新存档": "Newest save", "最新的存档": "Newest", "记住的文件夹": "Remembered folder", "上次打开：{0}": "Last opened: {0}", "列出所有存档": "List all saves", "忘记这个文件夹": "Forget this folder", "{0} 名角色": "Characters: {0}",
+  "把存档拖到这里，格式会自动识别。支持 RPG Maker XP / VX / VX Ace / MV / MZ、Ren'Py（.save）、JSON 和文本存档。": "Drop a save here and its format is detected for you. Works with RPG Maker XP / VX / VX Ace / MV / MZ, Ren'Py (.save), JSON and text saves.", "想看到物品、变量等的游戏内名称，把游戏文件夹（或 Game.rgss3a）也拖进来。读过一次就会记住，下次可以直接打开最新存档。": "To see the in-game names of items and variables, drop the game folder (or Game.rgss3a) too. It is remembered, so next time you can open the newest save directly.",
+  "存档只在这台电脑上处理，不会上传。": "Saves stay on this computer. Nothing is uploaded.",
+  // 改动与输入
+  "有未导出的修改": "Edits not exported", "已导出": "Exported", "开启": "On", "关闭": "Off", "（空白）": "(blank)", "（空）": "(empty)", "原值 {0}": "Was {0}", "撤销": "Undo", "{0} 撤销，恢复为 {1}": "Undo {0}, back to {1}", "{0}，已恢复原值": "{0}. The old value is back.", "不能小于 {0}": "The minimum is {0}", "最大": "Max", "设为 {0}": "Set to {0}", "{0} 设为最大值 {1}": "Set {0} to the maximum, {1}", "{0}升到了 {1} 级！": "{0} reached level {1}!", "{0}：{1} → {2}": "{0}: {1} → {2}",
+  "请输入整数": "Enter a whole number", "请输入数字": "Enter a number", "整数超出范围": "That number is out of range", "这个值不能修改": "This value can't be changed", "数字太大": "That number is too large",
+  "继续编辑": "Keep editing", "放弃修改": "Discard edits", "套用修改": "Apply my edits", "直接载入": "Load as is", "取消": "Cancel",
+  // 列表
+  "按名称、编号或说明搜索": "Search name, ID or text", "搜索": "Search", "（未命名）": "(unnamed)", "共 {0} 项，只显示前 600 项，请用搜索缩小范围": "{0} entries. Only the first 600 are shown, so search to narrow them down.", "{0} 项": "Entries: {0}", "没有匹配的内容": "Nothing matches", "编号": "ID", "编号 {0}": "ID {0}", "按编号添加": "Add by ID", "请输入大于 0 的整数编号": "Enter an ID above 0", "编号 {0} 已经有 {1} 个，可以直接改数量。": "You already have {1} of ID {0}. Change the amount directly.", "已添加编号 {0}，数量是 1。": "Added ID {0}, amount 1.",
+  "显示未拥有的": "Show ones you don't have", "数量改成 0 就是移除。多数游戏的上限是 99，超过可能被游戏改回。": "Set the amount to 0 to remove an item. Most games cap it at 99 and may lower anything above that.", "已改 {0} 项": "{0} changed",
+  // 角色
+  "名字": "Name", "等级": "Level", "当前 {0}": "Current {0}", "超过了通常的上限 {0}，游戏可能不支持。": "This is above the usual limit of {0}. The game may not support it. ", "没有游戏数据，经验值无法同步，等级之后可能变回去。请先载入游戏文件夹再改一次。": "Without the game data, experience can't be matched and the level may drop back. Load the game folder, then change it again.",
+  "最大HP": "Max HP", "最大MP": "Max MP", "攻击": "Attack", "防御": "Defense", "魔攻": "Magic attack", "魔防": "Magic defense", "敏捷": "Agility", "幸运": "Luck", "能力 {0}": "Stat {0}", "{0} 加成": "{0} bonus", "已装备：{0}": "Equipped: {0}", "、": ", ", "无": "nothing", "（无名角色）": "(no name)", "更多属性": "More stats", "名字和能力加成": "Name and stat bonuses", "技能（{0} 个）": "Skills ({0})", "技能 {0}": "Skill {0}", "显示未学会的": "Show ones not learned", "金钱（{0}）": "Gold ({0})", "全员回满": "Restore everyone", "把队伍里每个人的 HP 和 MP 设为最大值": "Set HP and MP to the maximum for the whole party", "全员的 HP 和 MP 都满了，可以逐项撤销。": "Everyone's HP and MP are full. You can undo each one.", "全员的 HP 和 MP 已经是满的。": "Everyone's HP and MP are already full.", "不在队伍里的角色（{0} 个）": "Characters not in the party ({0})",
+  // 变量、开关
+  "这些是剧情和系统用的数据，改错可能卡住剧情。名称是制作者在游戏里写的原文。": "The story and game systems use these. A wrong value can block the story. Names are as the game's author wrote them.", "变量 {0}": "Variable {0}", "开关 {0}": "Switch {0}", "请在「全部数据」里改": "Change this under All data", "包括未命名、未使用的": "Include unnamed and unused", "地图 {0}": "Map {0}", "事件 {0}": "Event {0}", "全部": "All",
+  "整数": "integer", "文字": "text", "小数": "decimal", "是/否": "yes/no", "空": "empty", "二进制": "binary", "字典": "dictionary", "列表": "list", "元组": "tuple", "集合": "set", "引用": "reference", "对象": "object", "存档时刚变动过，读档后可能被游戏改回去。换一个稍后的存档再改更可靠。": "This had just changed when the game saved, so the game may change it back on loading. A slightly later save is safer to edit.", "名称是制作者在代码里写的变量名。列表、字典和对象可以点开修改里面的内容。": "Names are the variable names from the game's code. Open lists, dictionaries and objects to edit what's inside.", "显示引擎内部变量": "Show engine variables",
+  // 页签和数据树
+  "存档内容": "Save contents", "文本": "Text", "变量": "Variables", "角色和金钱": "Party and gold", "物品": "Items", "武器": "Weapons", "防具": "Armor", "开关": "Switches", "独立开关": "Self switches", "全部数据": "All data", "搜索名称或数值，例如 gold": "Search names or values, such as gold", "搜索全部数据": "Search all data", "结果太多，只显示前 200 个": "Too many results. Showing the first 200.", "{0} 个结果": "Results: {0}", "文件内容": "File contents",
+  "金钱": "Gold", "经验": "Experience", "称号": "Nickname", "步数": "Steps", "技能": "Skills", "状态": "States", "装备": "Equipment", "角色": "Characters", "职业": "Class", "角色编号": "Character ID", "能力加成": "Stat bonuses", "存档次数": "Save count", "战斗次数": "Battle count", "地图": "Map", "队伍": "Party", "系统": "System", "玩家位置": "Player position", "游玩时间": "Play time", "X 坐标": "X position", "Y 坐标": "Y position", "（构造参数）": "(constructor arguments)", "（状态）": "(state)",
+  // 打开、刷新、导出
+  "未载入（只显示编号）": "None (IDs only)", "这个存档原样写回后和原文件不完全相同，修改有风险，请务必保留原文件。": "Writing this save back unchanged doesn't give exactly the same file, so editing it is risky. Keep the original.", "还没有这个游戏的名称数据，现在只能显示编号。把游戏文件夹拖进来，就会显示物品、变量等的游戏内名称。": "There are no names for this game yet, so only IDs are shown. Drop the game folder here to see the in-game names.", "当前存档的修改还没有导出，要放弃并打开新的存档吗？": "Your edits to this save haven't been exported. Discard them and open the new save?", "已读取：{0}": "Loaded: {0}", "正在读取游戏数据…": "Reading the game data…", "没有找到 RPG Maker 的数据文件。其他引擎的存档通常自带文字名称，直接拖入存档即可。": "No RPG Maker data files were found. Saves from other engines usually contain their own names, so just drop the save.", "未命名游戏": "Untitled game",
+  "已载入「{0}」的名称：物品 {1}、武器 {2}、防具 {3}、技能 {4}、变量 {5}、开关 {6}、地图 {7}、事件 {8}": "Loaded names for {0}: {1} items, {2} weapons, {3} armor, {4} skills, {5} variables, {6} switches, {7} maps, {8} events", "浏览器空间不够，这次没能记住，下次需要重新载入。": "The browser is out of space, so the names weren't remembered. You'll need to load them again next time.", "读取游戏数据失败：{0}": "Couldn't read the game data: {0}", "读取 {0} 失败：{1}": "Couldn't read {0}: {1}", "在文件夹里找到了存档，点一张卡带打开。": "Found saves in the folder. Pick a cartridge to open one.",
+  "没有获得读取「{0}」的许可。": "No permission to read {0}.", "正在读取「{0}」…": "Reading {0}…", "「{0}」里没有找到存档。": "No saves were found in {0}.", "读取「{0}」失败：{1}": "Couldn't read {0}: {1}", "文件夹已被移动或删除。": "the folder was moved or deleted.", "读取文件夹失败：{0}": "Couldn't read the folder: {0}",
+  "浏览器不允许读取这个文件夹（AppData 等系统位置受保护）。\nRen'Py 游戏请改拖游戏的安装文件夹，存档一般在里面的 game\\saves；也可以只拖单个 .save 文件。": "The browser won't let this folder be read (system locations such as AppData are protected).\nFor a Ren'Py game, drop its install folder instead. Saves are usually in game\\saves inside it. You can also drop a single .save file.",
+  "这个存档是单独选择的，浏览器不允许重新读取。请先载入游戏文件夹，再从里面打开存档，之后就能刷新。": "You chose this save on its own, so the browser can't read it again. Load the game folder and open the save from there, and reloading will work.", "已经是最新的存档了。": "This is already the newest save.", "存档格式变了，请重新打开": "the save's format has changed, so open it again", "文本存档无法自动合并。放弃当前修改，载入最新存档吗？": "Edits to text saves can't be merged. Discard them and load the newest save?",
+  "你导出过修改，之后游戏又存了一次档。\n\n如果还没有用导出的文件替换存档，就把修改套用到最新存档上。\n如果已经替换过，就直接载入最新存档。": "You exported your edits, and the game has saved again since.\n\nIf you haven't replaced the save with the exported file yet, apply your edits to the newest save.\nIf you have, load the newest save as is.",
+  "已载入最新存档（{0}）。": "Loaded the newest save ({0}). ", "里面已经包含你的修改。": "It already contains your edits. ", "你之前的 {0} 处修改已套用到新存档上。": "Edits applied to it: {0}.", "另有 {0} 处在新存档里找不到对应位置，没有套用。": "Edits with no matching place in the new save, not applied: {0}.", "刷新失败，当前内容没有变：{0}": "Reloading failed and nothing was changed: {0}", "暂时读不到存档文件，可能游戏正在写入，请稍后再试。": "the save can't be read right now. The game may be writing it, so try again shortly.",
+  "没有需要还原的修改。": "There is nothing to reset.", "放弃所有修改，恢复成刚打开时的样子？": "Discard all edits and go back to the save as you opened it?", "已还原成刚打开时的样子。": "The save is back to how you opened it.", "还原失败：{0}": "Reset failed: {0}", "写出校验失败": "the written file didn't pass its check", "导出完成": "Export complete", "已导出 {0}。先备份原存档，再用它替换。如果文件名多了 (1)，记得改回 {0}。": "Exported {0}. Back up the original, then replace it. If the file name gained a (1), rename it to {0}.", "导出失败：{0}": "Export failed: {0}",
+  // 解析核心给出的格式名称和错误
+  "Ren'Py 存档": "Ren'Py save", "Ren'Py 存档（{0}）": "Ren'Py save ({0})", "Python 数据（Ren'Py persistent 等）": "Python data (Ren'Py persistent and similar)", "GZip 压缩": "GZip compressed", "Zlib 压缩": "Zlib compressed", "LZString 压缩": "LZString compressed", "（二进制）": "(binary)", "（二进制 {0}）": "(binary {0})", "（非 UTF-8 文字）": "(text that isn't UTF-8)", "SQLite 数据库": "SQLite database", "虚幻引擎（GVAS）": "Unreal Engine (GVAS)", "Unity 资源包": "Unity asset bundle", "Godot 二进制资源": "Godot binary resource", "Godot 加密存档": "Godot encrypted save", ".NET BinaryFormatter（旧版 Unity）": ".NET BinaryFormatter (older Unity)",
+  "游戏读取改过的存档时，会提示它来自未知设备，问你是否信任。这是正常的，因为修改后原来的签名就失效了，选「是」即可读取。": "When the game loads an edited save, it says the save came from an unknown device and asks whether you trust it. This is normal, because editing invalidates the original signature. Choose Yes to load it.",
+  "这是新版 Ren'Py 的 persistent（全局数据），带有签名，改过之后游戏会忽略它，所以不支持修改。普通的 .save 存档可以修改。": "This is a signed persistent file (global data) from a newer Ren'Py. The game ignores it once edited, so it can't be changed here. Ordinary .save files can.",
+  "识别出是「{0}」，这个版本还不支持修改": "Recognised as {0}. This version can't edit it yet.", "认不出这个格式，可能是加密或引擎专用的二进制存档": "This format isn't recognised. It may be encrypted, or a binary format specific to one engine.", "文件是空的": "The file is empty", "嵌套层数太多": "Too many nested layers", "不是 Ruby Marshal 4.8 数据": "This isn't Ruby Marshal 4.8 data", "存档数据不完整": "The save data is incomplete", "无法识别的符号": "Unrecognised symbol", "不支持的 Ruby 数据类型 {0}": "Unsupported Ruby data type {0}", "不是 JSON 对象": "This isn't a JSON object", "Python 数据不完整": "The Python data is incomplete", "Python 数据损坏": "The Python data is damaged", "Python 序列化版本太新": "This Python pickle version is too new", "不支持的 Python 数据指令 0x{0}": "Unsupported Python data instruction 0x{0}", "ZIP 文件不完整": "The ZIP file is incomplete", "ZIP 目录损坏": "The ZIP directory is damaged", "ZIP 文件损坏或太大": "The ZIP file is damaged or too large", "存档里的 {0} 损坏": "{0} in the save is damaged", "这是 ZIP 文件，但不是 Ren'Py 存档": "This is a ZIP file, but not a Ren'Py save", "Ren'Py 存档结构和预期不同": "This Ren'Py save isn't laid out as expected", "不是 RPG Maker 资源包": "This isn't an RPG Maker archive", "资源包目录损坏": "The archive's directory is damaged"
+};
+let lang = keep("lang") || "zh";
+const T = (s, ...a) => (lang === "zh" ? s : EN[s] ?? s).replace(/\{(\d)\}/g, (m, i) => a[i]);
+const PATTERNS = Object.keys(EN).filter(k => k.includes("{0}")).map(k => [new RegExp("^" + k.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/\{\d\}/g, "(.*)") + "$", "s"), k]);
+function tr(s) { // 翻译解析核心给出的格式名称和错误，它们已经填好了内容
+  if (lang === "zh" || !s) return s; if (EN[s]) return EN[s];
+  for (const [re, k] of PATTERNS) { const m = re.exec(s); if (m) return T(k, ...m.slice(1).map(tr)); }
+  return s.includes("，") ? s.split("，").map(tr).join(", ") : s;
+}
+
+/* ---- 像素字体：把系统字体缩到 12 / 16 像素，二值化后现场拼成 TrueType。只在本机生成，不下载也不附带字体 ---- */
+function ttf(glyphs, S, A) { // glyphs: [{cp, adv, rects:[[x,y,w,h]]}]，y 轴向上，单位是格
+  const U = 100, n = glyphs.length + 1, u16 = (...v) => v.flatMap(x => [x >> 8 & 255, x & 255]), u32 = (...v) => v.flatMap(x => [x >>> 24, x >>> 16 & 255, x >>> 8 & 255, x & 255]);
+  glyphs.sort((a, b) => a.cp - b.cp); const glyf = [], loca = [0, 0], hmtx = u16(S * U, 0); let maxC = 1;
+  for (const g of glyphs) {
+    hmtx.push(...u16(g.adv * U, 0));
+    if (g.rects.length) {
+      maxC = Math.max(maxC, g.rects.length); const pts = g.rects.flatMap(([x, y, w, h]) => [[x, y], [x, y + h], [x + w, y + h], [x + w, y]]), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]); let px = 0, py = 0;
+      const out = [...u16(g.rects.length, Math.min(...xs) * U, Math.min(...ys) * U, Math.max(...xs) * U, Math.max(...ys) * U), ...g.rects.flatMap((r, i) => u16(i * 4 + 3)), 0, 0, ...pts.map(() => 1), ...pts.flatMap(([x]) => { const d = x - px; px = x; return u16(d * U); }), ...pts.flatMap(([, y]) => { const d = y - py; py = y; return u16(d * U); })];
+      while (out.length % 4) out.push(0); for (const b of out) glyf.push(b);
+    }
+    loca.push(glyf.length);
+  }
+  const a = A * U, d = (A - S) * U, T = {
+    "OS/2": [...u16(4, S * U, 400, 5, 0, 600, 600, 0, 0, 600, 600, 0, 0, 100, 300, 0), ...Array(10).fill(0), ...u32(0, 0, 0, 0), 32, 32, 32, 32, ...u16(64, Math.min(glyphs[0].cp, 65535), Math.min(glyphs.at(-1).cp, 65535), a, d, 0, a, -d), ...u32(0, 0), ...u16(600, 900, 0, 32, 0)],
+    cmap: [...u16(0, 1, 3, 10), ...u32(12), ...u16(12, 0), ...u32(16 + 12 * glyphs.length, 0, glyphs.length), ...glyphs.flatMap((g, i) => u32(g.cp, g.cp, i + 1))],
+    glyf, head: [...u32(0x10000, 0x10000, 0, 0x5F0F3CF5), ...u16(3, S * U), ...u32(0, 0, 0, 0), ...u16(-200, d - 200, S * U + 400, a + 400, 0, 8, 2, 1, 0)],
+    hhea: [...u32(0x10000), ...u16(a, d, 0, S * U * 2, 0, 0, S * U, 1, 0, 0, 0, 0, 0, 0, 0, n)], hmtx, loca: loca.flatMap(x => u32(x)),
+    maxp: [...u32(0x10000), ...u16(n, maxC * 4, maxC, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0)], name: u16(0, 0, 6), post: [...u32(0x30000, 0), ...u16(-100, 100), ...u32(0, 0, 0, 0, 0)] };
+  const names = Object.keys(T), k = names.length, head = [...u32(0x10000), ...u16(k, 128, 3, k * 16 - 128)]; let off = 12 + 16 * k; const parts = [];
+  for (const t of names) { const b = T[t], len = b.length; while (b.length % 4) b.push(0); head.push(...[...t].map(c => c.charCodeAt(0)), ...u32(0, off, len)); parts.push(b); off += b.length; }
+  const o = new Uint8Array(off); let p = 0; for (const b of [head, ...parts]) { o.set(b, p); p += b.length; } return o.buffer;
+}
+const toRects = (rows, top) => { // 每行连续的格子合成一条，再把上下相同的并起来
+  const out = []; let live = [];
+  rows.forEach((row, r) => { const now = []; for (let x = 0; x < row.length; x++) if (row[x]) { const s = x; while (row[x]) x++; const q = live.find(q => q[0] === s && q[2] === x - s); if (q) { q[1]--; q[3]++; now.push(q); } else { const q = [s, top - r - 1, x - s, 1]; out.push(q); now.push(q); } } live = now; }); return out;
+};
+const swap = (name, buf) => { const f = new FontFace(name, buf), v = swap[name] = (swap[name] || 0) + 1; return f.load().then(() => { if (swap[name] !== v) return; /* 已经有更新的一版 */ for (const x of document.fonts) if (x.family === name) document.fonts.delete(x); document.fonts.add(f); }); };
+const faces = { px12: { S: 12, A: 10, font: '12px SimSun,"MS Gothic","Microsoft YaHei",sans-serif', cut: 110, latin: '11px Tahoma,Verdana,sans-serif', got: new Map() }, px16: { S: 16, A: 14, font: 'bold 16px "Microsoft YaHei","PingFang SC",sans-serif', cut: 120, got: new Map() } };
+function need(name, text) { // 出现新字时才补做
+  const f = faces[name], fresh = [...new Set(text)].filter(c => c >= " " && !f.got.has(c)); if (!fresh.length) return;
+  const C = f.S + 8, c = new OffscreenCanvas(C * fresh.length > 16000 ? 16000 - 16000 % C : C * fresh.length, C * Math.ceil(fresh.length / Math.floor(16000 / C))), x = c.getContext("2d", { willReadFrequently: true }), per = c.width / C; const pen = ch => { x.font = !f.latin || ch >= "\u0250" ? f.font : "()[]{}".includes(ch) ? f.latin.replace(11, 12) : f.latin; /* 11 号的括号会糊成花括号 */ };
+  fresh.forEach((ch, i) => { pen(ch); x.fillText(ch, i % per * C + 2, Math.floor(i / per) * C + f.S); }); const d = x.getImageData(0, 0, c.width, c.height).data;
+  fresh.forEach((ch, i) => { pen(ch); const ox = i % per * C, oy = Math.floor(i / per) * C, rows = []; for (let r = 0; r < C; r++) { rows.push([]); for (let q = 0; q < C; q++) rows[r].push(d[((oy + r) * c.width + ox + q) * 4 + 3] > f.cut); } f.got.set(ch, { cp: ch.codePointAt(0), adv: Math.max(ch === ' ' ? 4 : 1, Math.round(x.measureText(ch).width)), rects: toRects(rows, f.S).map(([a, b, w, h]) => [a - 2, b, w, h]) }); });
+  return swap(name, ttf([...f.got.values()], f.S, f.A));
+}
+/* 自己画的数字：竖笔两格宽，像伤害数字一样厚实 */
+const r = (s, n) => Array(n).fill(s), NUM = { " ": ["..."],
+  0: [".####.", ...r("##..##", 7), ".####."], 1: ["..##..", ".###..", "####..", ...r("..##..", 5), "######"], 2: [".####.", "##..##", "....##", "....##", "..###.", ".##...", "##....", "##....", "######"], 3: [".####.", "##..##", "....##", "....##", "..###.", "....##", "....##", "##..##", ".####."],
+  4: ["...###", "..####", ".##.##", "##..##", "##..##", "######", "######", "....##", "....##"], 5: ["######", "##....", "##....", "#####.", "....##", "....##", "....##", "##..##", ".####."], 6: ["..###.", ".##...", "##....", "#####.", "##..##", "##..##", "##..##", "##..##", ".####."], 7: ["######", "##..##", "....##", "....##", "...##.", "..##..", "..##..", "..##..", "..##.."],
+  8: [".####.", ...r("##..##", 3), ".####.", ...r("##..##", 3), ".####."], 9: [".####.", ...r("##..##", 3), ".#####", "....##", "....##", "...##.", ".###.."], L: [...r("##....", 8), "######"], V: [...r("##..##", 6), ".####.", ".####.", "..##.."], H: [...r("##..##", 4), "######", ...r("##..##", 4)], P: ["#####.", ...r("##..##", 3), "#####.", ...r("##....", 4)],
+  M: ["##...##", "###.###", "#######", "##.#.##", "##.#.##", ...r("##...##", 4)], T: ["######", ...r("..##..", 8)], E: ["######", ...r("##....", 3), "#####.", ...r("##....", 3), "######"], U: [...r("##..##", 8), ".####."], "!": [...r("##", 6), "..", "##", "##"], ":": ["..", "..", "##", "##", "..", "##", "##", "..", ".."], "+": ["......", "......", "..##..", "..##..", "######", "..##..", "..##..", "......", "......"], "-": [...r("......", 4), "######", ...r("......", 4)] };
+const numFont = swap("num", ttf(Object.entries(NUM).map(([c, g]) => ({ cp: c.charCodeAt(0), adv: g[0].length + 1, rects: toRects(g.map(s => [...s].map(x => x === "#")), 9) })), 12, 10));
+
+
+/* 页面上出现的字都补进像素字体。需要连写的文字（阿拉伯文、泰文等）和表情交给系统字体 */
+{ const DRAW = /[^\u0020-\u024f\u0370-\u052f\u2000-\u2bff\u3000-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]/g;
+  const text = n => n.nodeType === 3 ? n.data : n.nodeType !== 1 || n.matches("textarea") ? "" : n.textContent + [n, ...n.querySelectorAll("input")].map(i => i.matches("input") ? i.value + i.placeholder : "").join("");
+  const draw = s => { need("px12", s.replace(DRAW, "")); need("px16", [...document.querySelectorAll("h1,h2,.lab b,#toast b")].map(e => e.textContent).join("").replace(DRAW, "")); };
+  new MutationObserver(ms => draw(ms.map(m => [...m.addedNodes, m.target.nodeType === 3 ? m.target : ""].map(n => n && text(n)).join("")).join(""))).observe(document.body, { childList: true, characterData: true, subtree: true });
+  document.addEventListener("input", e => e.target.matches("input") && draw(e.target.value)); }
+
+/* ---- 像素画：由本机 ComfyUI（susamix_ex_v4）生成后内嵌。每张图是 [data URL, 宽, 高, 帧数] ---- */
+const ART = {"icon": {"bag": ["data:image/png;base64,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", 50, 50, 1], "sword": ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAADt0lEQVR42u2ZP0gbURzHv+/yx5itg9AKVZEWRAqCixRaQejqkEBtpXTp0G6dumlt0hK6SgchQqHgkNbBDplNSjtUpAgRUaFpFFvSYgS3mNzl7tfh8l4vMYmJuTN30LflXd5xn/v+vr/f770DHDYYC5Lxt9sVIACQnAThkqaoJIegKpukKpuUOlwlIg8cBcJYkOTiLNZzWQDAei6LfEkR1x0BIrFJKskhAfEsciiuaVTSQ8wJSihlCL/bg3cLukVy34Dkxr/HZ3ZXQpEjQonlxcr3/ublIlRtmdk6tHQlIkKJRhC2VYSxYIUnqiHmwwsgWql4dsnOELWUqAVhO0Va8cSptU7xxHx4oS6EbUB4ndg6zgGASLFGJWqFk61AjEq0Gk4VPVfnPVFfiXrGNh2Ed6IuiUDkaerN1avYtZRoFsIURUpySL+RN9T0GrcrQMVCY0+08lLa9giDAjUTBVelWSWKhXDbnrDEIx7vTEvFzkwlTAGRJH25IkfKQCCN4uw8FbsdiLZBVI3BP5xFfjsqgLp8biqpH1mt7MTDqZ3sVD/MTUqjhd0+3SuDT7B1nMPo5ajY+JRq7CfMUsLUgqhRnPmGDnSVMlHcuNQDxhQwpsAqT1hW2TWKM/9wVsAUC2HwgwEzs9OFVfZUzI+R6TzUTBRycRZdvhcAACIPns49tgTCkl5rZDqPVMwvlMlv96JYCIMxxTIIS0BSMT9GZx4KGADYiCwhv91bzk4n1jSfZt7M7QpQfru3Amo/KWNgwivU8g0dgLFu+4eWEQIABia82E/KYo6naduGlsQmqVgIIxXzCwgOUA1zstMjzmxtBcIL4kZkSczxkKoHo2kle3nE7QpQ7FYf7n/5jbW5fjE/Ft4VvZhxEHnE/8bCu6dqUUdAGAvS8vhVJI5UAMDiziHW5vpx81Ua1f0Wqk7VjdAj03n4h7MN11gGwpWIZgnXvRq+y3qUfsr8bOqBuEe+Pr8GAGfCWwJSrUSrEEZleKEEcLEgXIlqiOSPP5ZUbEtAXNIUvb99BYkjVQAAwGr6V9v7iQtrGnUlrpQ9oc8l0nvlTBTv+NEra7ZOfBgfrAinRHqvrXR54YrU8oQeSnFbHYC7z1KCQ3BPJNJ7toNo2KLwcIpmqcLUmg0h6nrECZ44U5FqJZwAcQqEfzFKHKmi7XACRAWIS5oiRY5g5c5bPLrb7SgIASKxSZKLs1AzUbFveP2gCwQPnDKYca9tPDBotxvtWB0xbk/vfc44JqROpV/GgnSeL0//h8njL5rYoINkFSChAAAAAElFTkSuQmCC", 50, 50, 1], "shield": ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAADTklEQVR42u2asWvbQBTGv1Ns14uNIWnTpYuHgof+CZmylC6mlA5ZWtKla4gJKaRjMxmXrF5LIYVAwVOzBPIPGLy5GDqFuoU6TbEIlqXK6uCce1Z10ul0p7ilD4Jla9D73fe9u1PeAf9DLHKFqpcrVD3dzyG6kqfXl6dlWJ0BlreGs/u22SKpgsiO5OVpee671RnMfWeh4kTYAJAwCOvTrtQD3bOj2XX+8CkmfQ/D9deJR315a8iFMXRC5BpPsFQtA+u3UHr3MDHI+UGR65JMWEJWZyCRwNrvy5vTj+zdAlxACib7uQsA+Fb7GK9GqBru2RHyL9bwpnUv9sM326vKitjpmfC6JnLNXZwfFLkWy6SdIE1MdRhprim6IEIVWbrzGMBXJWo4vWnyuiCErZUUQieAVI0sIoDWGmEhnI0mnI3m36VIGrWgHSRtKym3ltMzYbf6gRCspXTbyxDZMy2qCpEgKiCCFNCpSiZJQcskZlb2ufcK3b3gGyNXbY1QFagS2cPnykY0DIJc2GpAnJ7JtVIcGP+boiqIUBCrM0Cm/R6b7dU5FQLfGSJgrM4gPsSXMfDjZ/orexBMGAAXYuROIQAQb3I9WxQKEwUQChFDhchZKyoJmTqIDAYijhLad7+x4spKFMIjRmwYpdYKWiNK3VqgjczK/lw90PCIsXivuqVuLbQmyIUN4k1mfwv5zl7o7sFFHi7y0VOtH1ACytBhK17CpD9C8WQbxZNtAOD+91HGXhntWwxmRmKLmMLQ39jkr1WR0GDWhqDRpjBJ6kTf9MtZ3Pyjrwomo3NdoEnJTqmJrGWbLSLbvwhaF0QLWVQJXmshUhG71Y+9OvvtonKa1WctXy34ayDMVklnKmGQQZ1gZecVyO0KrAePhFSIEyI1lDtuTHO5ailItd5oP2JlZ9okGj97mXi7LWqvGUCdCLXehJqhfiD7fi20FkRmKR6ARwzc+FD/A0C6GSoDxAMR8T9VwHPMuc4UyRYw/v6WKO2z+4Hog/xQcUCCLBRlI2UHBtj6ocGqJPJixKsBAMIqKDn5wLaJWSgKFGQ9mjwPIMmJCKLyyAYLRG1HYXLHjTn/qwLQchYlCIgqpFqBVA/V+OtIB4BWEN6hHB0A/1z8AiRuJC+pcgnBAAAAAElFTkSuQmCC", 50, 50, 1], "scroll": ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAADRUlEQVR42t1au24TQRS9d3FMOmMkKitIVEipVu4Q/gVEZJGSjk9IkS+IXLhA/AIdRBGWa6QUQenAFR9A4gKMiCOFFInYQ+F978zOjHf2oYy0xezs4557z33tDpNiPH/4GvH5lz/vmRo4WAXiaL8XzoejeWPBtPJATCcu3Z4uwnPjgUt7JzOhpcocR/s9Go7muQpsmT50BYYwnbjUedrXvu/f9W8iSLCzQD7/2qvzs4QyrQFJCveLCJwSyBcWgnOqEQBl/4AFaul7WSA4JzXOyJ4jIsATOKojsIoZkkJA4IGWhzNrvvDglUvLwxl1d/tm5igKhB1n9dJAmRBxHymaCS6Ev4b144dTOHazJIqHQnPE+QhR7EivpShbBRCEL4dQPuNUxuuBsOPsGY6kHBVpYEhJjSwocNVAOCkgBFRhWREBkyKjXGpRglqRL3AgWEyzrKyOYBypLALJcod1sYuEBtUJhCV6RYLv0EHKJRSNdmpriA0ndQ9WVgElWUShQsSikCikcg646qmVlUkKRqWDVGZndirM7CY0gySvoMTGyiT4ZmIXRBk7Tq8UnxiF80irlJ6ZcyO0ILubl+0l+QgT8jTKSk/y/YONo5Vli8Aw8LCy3b06P6snaukj0fAFr0ZqrYuWRfc7dWd2VpVjbK+4Ki+PcH57IhEcTQBibiGWVARIZnavxoQo7/rUd8KCbUqofpGT2lZrPy67mZWtzjKC5N3UmUc4lhwhXvfLqjefnyRWD44ntPXucTi//rloio+w1X68RiBYI0Q3wkcMuiNU/H+k8PesnIr24HjSVCCa6ve/0Pff9gTM8priI6wu1X0w0hbWq8kiEXFY66qgb7/4+DVzVWdnm9hp120RKJrg8py8hFYXsdyd37x2drYlP45u6rMIZzpvpEvBzMc6Z2NT+KzLT99p49mj6oFAwpdVB4/k/53Ud6177U1y2vetgChMrYsP36xxvAgIJZDb00W424GIaDxIvqy725fG/yDE6uSHv/N5rgyFgQxHcxoP3HAe7HrQSmKsGa28YgC0gMS3bMTn04mr1KRqmAiq2r6h7SMBgL2TGY0HLr14ae/fus7Q2cTDqu1NcWrF6dW0HUJ8V/Zr3ZnxH71fO1BNiJFzAAAAAElFTkSuQmCC", 50, 50, 1], "lever": ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAADtUlEQVR42u1ZTWsTURQ995llLbQB/0C3dVVp15kGDd0rVPQnGATNpgvBjaDVhXUlbhSKQt1LKWm6cVNBcOHfaAvqMnnHRTKT+XjvzZvJGBXmrpJ5H3PPved+vDdALbXUUsv/JFJk8sJSwMwKTnZhdj5FIOkB+mv263zgrZ8qbQJOlSIEFImUj3Qho3FvM0pR8xbwyMJSQAD4dTG2kNaaf5ImSikBgMvLbQLAz/O+zOyRxWaHD3buRiDmKUHQQRB0sNjscGaPXF5u8+d5X7TWfPzinbcSoxEBEVyKmWqkkfifnK8BUYnxb6dnAIDB4DDXKw0XnURUYoPRSBdgKwESo+HEmCIggaEGxmEkmein1rFxYHVtCd+/XiAIOjg+1hl9vIAAAKktz1Oqy/jZWAEaJ5KmbJFjEkmv0MU9EkoY2I+evbW+IK2siODls/cGxRro9m6BZGwPcQCTxE9xhLR3+iXpGEsBtCAlh05KisAA0E8adreqhCvzvBC+/NXzAwDA0coVbJzuAwBON+5EM27sHoAcotvbtu5ZppA0isaHK1bSVo8DSI+LFYU4arCusrJLggqhUnbFPCM5B4RAVRUjWfvYwkakgXlLbox8Ov5iTZtTo7Ict8O8XUVbU4aPbt3c3tCWOuPXp5apI3RRWqwT7z28CQC4vvvBuO393m0PEMU9PEOMZEGFtaZw4EdnAlorfh5DGuWSjPk0FVKeJLq97QyoYkArKoh+VvSpK2mwEgOUt7/MA4jJglOl92IxQmhwUglCT9nWuerInICMrb23e4BWq42jlSs4e9IFADR39qYtyvOPUVKYdsxmrxYJNeU0sJheIDkBP8RgcAgA2Npcx9bmeqZFcTePqDjYrRSl92RTrxX3XnY/ic40xnirttdynAgrvJFK0yovRpRvYrLzlSUurVA5tVQVqTx79C2WQ6braa3qs3W/9Ec3VkZKZrt0hqnwYFWE1yKMkHd72xCl0H66D5lUj7ingqCD1bUlY6D/ke7Xv9cyWJeEgmSokH86tNOhfPoVX76JMXN1e9v4/vUis/rqteVSXqi0smduS6xzGF2wmWuHJUiYpFq8TyO0E0wjzwJvXn+OnoWKmVsLWote8h7L/8Yv4VECFF0+wS42O2y12vibcnLSx4+zQ5mJWuQQJyd9AMC8AQ0Gh7mU8gcCDZRo8iqr5p7HEu+0EX50SadDgXJaLT6vcDtCeH+X8c5a2ph2AU5Mxti4mozpmDnDcQVxggsPYclCW0sttdRSyz8qvwFElY5gCIhPjwAAAABJRU5ErkJggg==", 50, 50, 1], "book": ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAEG0lEQVR42u1aMUwUQRR9f2+pTUxogLPkyNlYSAXGBGgx0UZaE6O1JEIgscEEAxIsrCBUVlYWWFhIMDFYYQs5aFFMUDAUJhBu91vMzt7M3u7e7DG7UPCTzd3e7M7+N+//92dmD7iyK8vFqNUFldIoXwZHd7yP1DaQSmmUuXIPzvVrAACvpwsAwMFtz4c6cwfw9EkvSV/SwLhZO5YgCIyFL3/AzCAis3tZJ1e7j32lwQm/Li3vsgSTZk47IHRKOUMcp1xLTuNQQL9e/42l5d2WD3HPQ7tgw0kdfSIS14EBckBKm2QzbI8MWBa23fYUouFkbWLNak70zQ2BwLHsWwMSDQ0Jom9+pOXomYxubWINtcl1ASZgytQcWyOZ+mA1kTP2WRiQvvkRIxWKshkHWu0rqznIwZqclKDYB9hvtKtgE+Q3lxwxBUBEALNwGqSlbViHiEwmFhcDRADwBQhFIASYxmeA2moUuDbZICLhLFFiHoTt7OshlCQIhkJhPbTi1CusOwErogAaOBmEZuHyG5VLIhFK5Y591CbXm6c7aUkdgCQwFtYPilctLeEDBfo8XgMAlDv29amIZC4KqI26kwmI86/eOE49/cGqrCqOlt0f4bkEJJnSJqLkXB7VAoAbHT+1c+m8tHLHvna+d9ZlRYazAan74WpMDr5zcqY7PllL7SIKrDLXDYoqWMBQdFZsL0eYAebUyVx15q5xd5W54eS8YD/TWsfJXPCCJCZPZYobx5mH6tQAVjbHEvtZ2RxDZW64paOCjxzkN44JOvFAdV+EXd0XYAAsfthL7Gfx0y+UToVgyM84Vkqndb3derIr9YJdJ8wdMIu2VtOPOuuV3SXNWRPHz7ewUqo2KwJA8jxh/VCdHgQAbM9uJANzqfm30EvKMbRSFj1EhO1X3wSIqYFQJEJAM1/TH3TmhaFKSrjarexBwpPBBpl0PPa3QBiks3TiifOmhM9jYUVktMPHKhMx14dg5Cw5ZeeQilohsuvE1xuFPSgTSjYJTS8Cpu7b3kVJ0/zIYimFPc66AZ0HIxxTT7jFTCC8L3ItJTBR2OZD7DZNHBvR6xRg6lSHDQqvdSCUxEBSzMcVSANHuajtIPkg+nsAuR8St0psYkplS50hAHh2v0dZr2QD45z37dDW2xq41AgJluGjhpEaVkpoaeeug8f974tfWBGAm9OD2JrdwPbLDWsLs2gRZUNVO/cKsfpiUGyJ1v3UwmacD2oNkqKQm/wqB3nQQURChtOOpFBUQABAd+eh/UkjRUaPozEfJ7fKEW6UGkrs+IMyHt65ZSe0/KNj8eXoOJZmbkPtWo5w8AL2zbtDe8lOO6so2jhP1dr+3l84oOrtzZbv2DMD4d5HKN427f3zgSv3cFFGO6v2GLmIHIHhXzeu7Mpytv/OwzYQryWMhgAAAABJRU5ErkJggg==", 50, 50, 1], "gold": ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAEOUlEQVR42u1Zz2sbRxT+ZjWzXmmjJCo9JAclpCf10PgQemkOgvTSHptr6d9QDLn4fygk+gNy7DGQplByaNqoP3HB0FiHmGKMXcXY4LSq7Fi71m53elBmMyvvzs6uJi4BPTDIw3j8vnnvfd97I2Buc5vb3N4kIyYPY6TNLRLm7os4PbGm+rvj6OdcPy2TQO5/cqS1zyLhiZ//PSKMtLn4HPAuAYBo8Bk3eUELb/0Zn/1agAgQh6N7cKpvkywAfPCk8Nl7D6L48+8/OLh5f0GZYrTUDVnXOQB4f13C2LkN2186EYWxc3sCdvdG8uYai7nAHt6yC/tEy4N4BwBg+0vp0ZoCkBedoO/jUedsIYKYCUjEKY7/vjRTzgd9H8FgDAAIhxMXfvnqfOrepxvEbEQWrOs84hQB7xKrAfje88yCtv0lkMZi5ll2A5CTZ7y2kun8+WpkFkjEKT5/D/hiDXjxzRUefv9+6r5qqw4Zobd+qDyXjznCIS3lfGkd6fSAfzevZkai2qrHqSMAiLUsO9g6g+1VNwZQBoRxQYwLvemAugxB30/cPB9zvC7TBqKjvnIasaYD1nTiNWITEDtZuMF+Ret//+NZZunXIiH2HkSoNVQOHCZuXrBSmo0GTq7ze6ih04NZZRfMpdtT6djuDk+98T3UErVpFMitq23e6U1aEpUYZjJUihgGfR+jzTp+/Zoo9WO5V1OCoWX6Kvz2AcKjAKGCuXTpN9ivgFhDPN1oJNaLshctVuwUbPcGvKNASb8ygGqrrgQzGjjY36yU1o/SOqLbglCXgbrs1CZEavIwb/0Q1VYdrOlopZZJXaG69RHxSXr17hBcvlZROHeQ+D2PfkVaqfQir9C1WYuRNg94l/jec/7o04+M3eI0M8mUK6dyHojciMgdr1j78MuHWtSrGp6Cvg9vKwKmW/eN0dTOmvkame54ZeqVi5o1HQR9H2EGswnbXj2bO2vEbRGfkbUiTmGRUNnxUpfFfZW4bdZ0lF2vXOSi403rfCNOcydD7YhkHRQ740qF/TIKDI766cY2+pxWjn6nKTM8CmLH5XlElVpZXa9OlzsTkGGXgVj6lFuk6512XjBXp4eXE2mXGHugY6TNTXe8696Z3C5Ch3YLp9bHd9/VotiDH0e5Z22vusDKi9TUEhGxSKjFVloRkZ9DResuv1fJo6xcM8M/3IRiT9vOM4bdHZ5bI8u9mhlBtEiIiNMYBAAEF797teHiSWG0AVRbT3Ah4zpJYxGttRWs36vi28f26bCWTL1Zzz+hpCVypLJZ6ycE+xXsPGOn9/gglDXr+VNQrlBz0enKoGZ2UPMrB6uMGKZNgHlqnmWzDFPG5xHRlqhIoMhTT6LIuWFB9IZudnqdWwDZGr6i5ejcJFrD49T9aYy23KvF5FJEPwoLoomvx9LSdRbnC0fEFAjTZ81tbnOb25tr/wEBnh+Yq68OWAAAAABJRU5ErkJggg==", 50, 50, 1]}, "spr": [["data:image/png;base64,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", 190, 126, 2], ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAF8AAAB+CAYAAABCvM1mAAAdsElEQVR42u1de1RVx7n/zT4HzlFEFFQEHwioQIm1CQqaqNeLmhq1K615XjHG1DYxZuX2mmhic03zXJaKJr0rt8YYqcaqtzE2vblRY5bPVU19UmtcFoygQRR8AAqKcoSz5/5xzsyZvffsffY5PMSaWYu1OK+9Z/++b37fN9983wzwXfuu3YmN3C4dXfjsUmr3u2+//yL5DvwWtmQymQNen5hk+3cxVecBAKfUTzv08zk7cueqnpiGmPUbAACXn3gAAEAJAQUB0cNKfXKiIHAWrMCleT+D++A42rjzOfKd5tts7hnrKABE7fgKNTMm+ztpwjhMAtT8c9fZK4hZvwF10x7FvKjzHYqWOgz4juHv0ojoSDQO7wdFUGvK/icElGoFQXXdlwmJCIKJPHgGTVdvwntoLvmOdgReP52bCkoIFD/ghNIA8IJyUwt9YZ8FhOCnIv9PPDlJoCBIPuy/J91M7kjNT1GmUko9KH95thZAQqT0oWcWAqoRBHtNoOoejRoelwk2+Te/R4PixYXmz8gdAX6KMpUCQF1Cb25ELcGXCENPP9b2QJU8LuWvXefqELN+Azp7m9t9JJBwXb+wbkZcAIDKseNwM7u/nDpMNN/MswkqBFD/Y9LA4wojiY2YlN8UglJPiwENRYAkFIAZRVBCpFTAjef2bwzvJRXt8XXu5Z/a5Gv7zdLwBvGIuNtKKZTtJ9H/8HacGTbe+L1xAy0VhPVBFCJTNt/tPQbBED0llGeN1lxUHT9I/hA6YxjgXGrwNsiOUt+1Jgw2gGDHYwlFCIZ+2HBHxUdStvkUh3leAEAURept8R/RgP1RBJpjz81a/8PbNQKQejtMyhoJUxp4EN37xGD0jLRAxw308y8J6rWYuYqmtASYC5BSg3BMhUcB7/jBcGz/Bp4RAwABbDPZsQ8IVBCq7SMVFJcJ1aD5C59dStd/8BXKs0YjIjqS87Ep/zJBWA1lyQigRITHSDP690TgVd29iKIYhah6fdpHCP8+mzOYCk0YGVpvSW4SeR+JXiKUgy+6t+y9yMp6NBVf1IwAg+Yz4FVKQWQdplSgmuAazB5IvJ7ehzcbCcy2+G6mwLH9G/Q4shsA0NnbbDDmldMfQmNCtEZQKqVQJPMG8Xl8ffQLnSiWNKVxcQWPiujZSPf6ZmJXqAnRcOws006y1n/wFRoUr0/rhQ5TKwog2oFgTQEEUJTA9QiVz0YFjWcxHFAgOf99AMCyiT2BCd1N7zXnD+u5IOoSeqNm+kSpAKiJRmvYVGaLdE5GwGPyqSG7D4SJol4JulWe1IJPqQfN8Ulc6xVBQ1VKQRTFwL0yzg/G5VZ8S0D5PVRKAUrhPlSBhF1bAsAHaeJ35mwtR0zBanz70lMS+jMx8lQ+r5Dxvsz4EkUBFV1aoSmS63LauZI4SCMlNjwcOkPMuVTCoyLwMsMr43kRDJEuFEKQsGuLLdDNBDFz22X0XLISF16cpaMoFRSKqY3S65nYb7MQhuqnRveBcphRuSn4IuW4q66iOPprw5cH7ggIw+cRaY0MdMNWLwDpwxCj9xO/tBCdvc1hA8/aaj9FzVxaiOb4PpyGqEpBFK3nxe9P7Y1W0ccDAMdOnzcjwy2jshtuJna1F1hrKr4IRBvfLxUuPHAHEClEIVVKNaOBaYmMO82EEr+0UANaa7XVE7rjuS/Pw7m0EBfmPw2oXr8AiJ1puWYoaAyu6oVjZxleKdmGnw6PN7/G2StQE6IN1KMBX+/O9ZmUoHl9bkuVRhAlLoqfHAKfjDABAIBKFNtuaNyazYipOo/f/TAA+undEUge29RqAvjdD32aN9O/0KJSqrFp9uYeFBQKCAFc+7/FO/v+jgdGNgMC8FaY6fHl4DddvRn0AdiF2QXTPQTFOIxha4/jSuIgeMcPBqhq6lPrQaeqivilhT5N/37XdglmrZ7QHTj6J8zcdhkX5//c5zAE3BaN18Ox4rNYhYdOiqO/BkaaK6qGSUywlapnRHSkLSGwdjjtBkqjv4b7wLf+yYXRldRPpihIAHhJq3Kea3Mh9Cr4UEMFhPr7TWlg/YAGhOA+8C1Ko7/W0C8AVCdZKw7D05R2ulWeRA1SA9b54OFWCJlSUw8ovmAF3sn22r5W1jR7I6Nofb3taz7dqQkFlfVoFPhYPwrsuNChNOeFc9YGl3HTuS1VpsOpz6QEDZ9l9B2PxoRoQPVP0Px9ZYEmzneKgviCFZZGtbauOiTAzYRUvpMgKZeaCuTeUb3w50vbMHP9ZVyc/zNQNRCSYKNAtF2enCRknOuG4rPbNTj0CdInT06Sf0SZ0I4oEQAocdmPLnLgdXzODJpoaHoVfGgJfDiAm7WkXMqvaXXdd7K96FWwUqN8qhAwE7Xf0ycGqdlTUZh2l60+WOFoCCmfenkWp4wtf9+IdA8x1f5zW6qQ0Xc892F5WIIELk1VVeNKyoDv0TuGAwUA783xhWKfXzYwJKppKTX5jLB2BGjSVXSTw81H/4Rx4xKl1zp6vAE9yuuRmj2VY5O8+ANNSFkxnUqrqq0H8fTtppmV+jwdIz+aAZ81rasGeABYe41g7bW2W9EzGwk+I7yS+/+qzr8PNbQd7LsG8F0Hynlo9qsBQ0wveG5LlU+qYrzc5CbuQxWmwOsb03pxFShYq62r5nYiXPugF4CdlbPJQx/S2D2rJkYzpeCfUj8libt3cC1eFDMYhWl3SW9Q4mKhASoFnoKAqiqP0djRPABYcSMCJwqGatZTe0x5BD2mPBKWlgfzfmR9WT2hu2+2rTikCkWEZ5Zx+tHjDag+X8cph1CKpKI9yJudG9zPF9v/RF3nFxTb5KEPaQIhsqgncTjQc8lKTYzGipdn/uIsKvIz+euGVVe1tsEvgLhhCRphlBxT8cJBhxTo2rpqW+6nvl+dvc2IW7M56CqbDwedDSuvl7KGPlNOCTZETjt/gMK0u9CjvJ7Tjbt6JF8wEANrhGrjNb0WB1zKYB7He3NK8b+vpMM56wE4Zz2AEwVD8cU+eU5XzWHtSCyKcLe6LVg2sSe6Vpb7XE6zFTv/qHBXj8S5LVWcIQrT7sKimMFB72cAf9oz96Fb5UlEVga0ZVHMYIy/J8UWv1FVBVQv4tZsRpTq4N6MWcuZUYYRT57FugY30l8qQULPJT7Xd1Ygp6d60yf8T3yPa/4VoCI/E899adTwCc+moLauGkOeKkfOjDL+N+Sp8qDP8vZIgp5LVgY1plTQ5zfL4rAoZjB3V1V/AoEsLUWRDY2YqvNoKr6IyINnuMVnI2D8PSnSSZnoG7urrsJ54RwPZum9GdaGPFWODTN97mRpzVyU1sxF1aV5YWtuyeJ0jHjyrGk4gRAXDqxJxYE1qTi2Ksn0u0z7Y2N64OlOTSA7Srn2y0cBQQaGIQPDOPAii7C0GVuxnWnP3Iekoj1ounoTjp1l/GKLYgajzDEUVpFQKA7ErN+A1RO6o0fvGCnVMG0/tioJr31WgdKaudLOza6cgY1P3wgK+jxXnO9BJ0cjL6pR+pvTuyNw8vhw7k0BwP6P+vKRYEZB947qhf6Ht0OllLvfRJL+4slJgicnyQA8c2RkyVSKWWWHOExEAYjBIVWiBSx0IPrvosHLmVGGDTMHYv9HffHenFJsKpvbYq6ucp7DiS6JIL1H4Y0zvwQAqQDY5+JnbCSIo0Dsb9a0rnh7JEFKwWrNMwdsAQ2sXfiF49hZxoE30/qg3o74Q5mfarZOaWVYrzucSMql2Pb+KQ6UVbOr/frf6AUw/PHOmv/FEcBGgVmb8GwKKPXAXXXVOPmi2jVcOzjZytVMJpMpS53z5qZKF4HFzsQvLcSxVcHLdzY+fYMDZKctT1yDh1d0svSUzAS5PHGNRiChXFdmoy68OMuAQyD8oIKqVKP1VqVJQf38/oe3mxrWcIB/b05pSMCHq/3ib83uN7tyBt6bU2oYBWbt2KokJC/+QOfpECH7QvD1j+wOmnirhMuzqlkSksUMc+PTN4JSTXPhF5o/OwJIaO6D4x8fDXpNWXvjzC/xaMEkw0TMbGJGiMuggFZzgTYBXwy+2dH6cDXXzggwW/WyAl1smY8NRW1dta0+7v+oL+KXFiJu7Vap58MoqTm+T8vB1we4FEI0nOc+VGGLbsx4V9/YDHflq5ew8tVLtgWQ+dhQaYzlrTf+zq9p1f5t88sQF2H+uveiJf00jLsPbVaTxSpIxJRxvaGJX1qIrK4OAH2D8vzrf9OmnqfG5ku/W1a7gINsprWzK2cYjOXxj48aBNCjvJ7T3JTUd1F82RP0nssT12g8I7N2ZsIB9F+VpksqptyLuZI4CFcSByH5MKhZwYQSLt8DwKV5P7P1/YTmPiC9RwUFnn3GPrfSVjYCyncSU81P+tNP+TXNgNf3Z/jjnfHaZxWh0S9f/zUmyIZNO0zrvbmpmhsRhQCKI2jcAwDeOxAwXL965aAl8HpABsa9G5TG/m/jSa75VoIM1gbGvYspqe8i652HbQfrEnZt4TNfHlQk/iIQYV4Tkp8vVqgw/16bgQsMyF+O6w4nNj0xwDR2AwAjnjzLwwcD494Nue6JEJdp+MGq/eqVg1i3fCfCqRsrrZmLhJ5LgtqyEU+e9ZX7vPSMrnbYr9nbS6UVKbZph11UEZJZ2RpnlOpAUi7lQz+YJou1SifqNuJE3UbL3+gXH0Jpf/v4K2R0t14N+/CTV/DhJ6/okq490vx/DSP4nzcvqlFqC+1SjwH8SbFTaV1Cb0nYlBhulBfViPKdBNXn60KLPl5ZBwBI75ZnKYQ3F2WHpfUAsKlsLjaVzcV1h9P0Hk8/uhRj7r8HJ+o2hrRsqX9eMfxuFlKZFDuVBgW/+LJHky4uTiKojn6eXzbQknKYJom8y0BIi3mYC4FpoYyHW9ISei5BRe0fDfcW+5beLU+jEMEcArGx7IoEf1GGJoYvwFJ991ipwXcG8+tlVRYDFq8yJE4Xra8PO+fmxwPyUHJFLriWND11pMU83GLfXD/zJcSFBsUr9QgdrTHDFRcS3FVXW6VYmIHRL/Zx/O4HMZpr7vzXXmitlt4tD/1iH9cAL16/NZ6ls7cZkQfPtCy8IKvD1UuT7X/TGo0QF/aPiZV+1loCeGvETewfE4u3RxLD9VvjHnaFd2bYeEOBedBdR8iO0kDxMqWIUh2gaDYMwdO7IwAYqWd6F8oTofRGaP+YGPSZlIAr8dcw/dAFDY/qMxfCbfe6e6LPpARMiI/GupKzyGpqRNRT0fweMpolxMVXx/SUw+oG9PQTdeI4gECtgiyuT4hLk6+p2JGi6+wVTjmM3xio3LvoVCPlxGApf2xR/vWDo/H6wdGIG5aAbhe6oDUbu8fnXw3H6wdHBxVuXlSjoTCDPdcST41UuRAkQSpszm8qvgiyoxRNxRel/u+crZdQfNnDswdk4djSf4zSzPYqav+IEX+pRZ9JCYgblgDSexQPQVyJv4bcXRd5zCXcVla7ALm7LvJcH3aPuGG+3NMRf6nVeDnXHU7pPdnz1NZVo0HxYua2y6ZFEO5DFeFxfii+7tprBHO2XuKA67PMZBOvqkvzcPQXCzQC6LfAN1zp+b2g5/cC8CVPBZuA2W0n6jYid9dFnHnuG809cndd1Lqh6wulmROiIi3cR1GRn4lNTwzAnK2XMGfrJQOdWlX46JmFiFsnrlu+U7rjBkxWtnjHCwJBrX4LjkvzMv+69yKPMNLze+Ht8x8aj0Ts2Im6jXB6gxdnNBd+ETRUDADNjmEGV1MUruPcb/kC+2v9f417R/WSZjCzbDrnrAcMc4H6xCTD/EiGnXTji7fff5Ekk8m0x5HdqL57bOix6VkPoLnwC1TkZyJt/lFpGSc9vxfezYxr3/L9xjEMpTVzOUBO72HABvDBop6a7/mvxwB3nPstvCve4p8zL90xea/09899WY+KxZma5wy1JRXtAXQG16nfqCdFnUqrg7hMMu0XO3aiYCjS5h/FdYeTj4J7R/XC69l78OprP9BoLvCF33fyP5BNQMNqfsDNipFez95j0PqZ2y5z4O0uOJlRjj64poTjt+qpKW3+Ua4NTBtPFAxFRX4m5my9xA3UvaN68dUp5oHYTbFuC+8HCCQAr3z1Egee8fl7B+o1ibtMudLma8PXdQm9g1KOrZWs03QziatMoqFeLG3+UZwQlgGZMEr/4fMwUmPzkdHdhSmICwswO+FopoHhBuP+uvci1l4jKKtdoKEWplAy4O00s5AysdpLLRzjaxZ/T43N526cFWfKeFw0boS4sGOsMfGWuZSEuECpR+oyBuNqZkhlvzULtgXDiCWeyfJ3iJ2EqVAFoPeA+MgoGKrRIrsGlD24nXAAE4LZHEF2X8fkaD7HSI3Nl/a9tYEPKWMtHAGI2soog9FQKC01Np8Db1Xpzbg83AkaW2QX+2vX7ulbt8qT6FpZbrnboBJsm0KrRE+xI1admeeKw3y3r2ov4GqGviWkFfB2PrcMFb+wEUX1Xsx3J0rjOqwfwZ4V8GWrxVSdD7rNY9Dwwin1U9L/8Pag2m1nm/X57kT0W3A8ZD85VAMaqtY3F36BKX/4Fq9F9LJUAKuIr8gCnb3NtraPD6neMt75ILU7AWPCmu9ORJXzHFbciMBrEb34//vHxPLUDrut/KHfB6WdcK45bncd1/Y3mi4iq6sDU27E8UCaHdDtJMa2yo6yduyA3ugwDp3vTkRBYyUvu3m88D7bNuD4x0eRdq2yxTNepu0/XlTCOX6eK473K5SQgV7ZWrSjrF0BhNIxmVFmRo0QF0oWp9sGrvyh3+Pao1kaIZzokmiaOGUGvOjB6A1sKMrVrfIkYqrOh3VKBWmN4zRCFQIzvmJ8vEHxoiI/MyTtDbUxW5P+UonUqD5/1/dCnjwBQEZ3F7bUthP4LaGiH5bt4Xz66I0c/n62EiiUFhek9dN7uwCzCKu4/sC8poPqJP7ehk4HQgY/qWiPNFbT7ocXsA4kHw7E66wEUXzZgymSTDwREHFT17T5fxbcpaMhuafH1R8ZNxQPs4m0eaqVtnpvtZMjRC1IKfLVxMt4NJQFGwA4RH+CMHe1Dqm90XQRwPdMJ41tsbc+ae/jOfSL0yL1tHcTKYfZn9agkw55ckSKMpWazR7bWxAbOh3g92NCWOKpadeztZT21Hx9vOTRGzn8j4Gg18a20HArQbf0dIwOe1rQmWHjsUnwdszAYGCFOxJEsEXhWrWCxkrLVbrbGnxmaL9MHY2Soj2wSz8tGQl2QJ8RuwVF9V5U+x2C6w4n0PxPdFqQLDTd48huHG/+UYvpoyV2I1vZgrqE3mhIy9SkfIQao+mw4Iv5nxHRkWjMGQACFcr2Un4QQVZXB9bUTmpXTydb2YLyrNGag2jYGScsFh/uzLVD0E4ymUzrEnrzo0BuCqczqOMHoS46Ek1Xb6LoyG4MJ38O36cPoWU6P0dzfB/UPjnLuF+7f4v6hkOR/GTR21Lz+bF7/nol/XkprMCFHeTS48huvjmSZrbbSlrOwhbVd4+FOn6Q5ogmXsJJodldJek3y9GWx/i1ucF1V12Fp09X+ZljVIU6YTBcZ6+gLvp+VPt5N/PI560iiEzn5wCgSQLzVVZqT48z1FApDqj+HRbzZufi7fc3315+PtMWVjIDCPttirtDUxWePl3hyenP+bf67rE+PqYeZDo/1wTd7IKe6fwc1XeP1QBPxw30VdBTVXcqkPEUInGDi9vS4IoTlm9/OQdEVTX7kUmeXENFsn1/pAmnuniRfuWJjhtoKG3SH6UU2OvZgeT8ZZprt5Xn0+acv2xiT8zZeklzvJ+x5ksLPmuu/d8C0Gb+Mk8kWDZBREYvvjs41e8QDphuVcZ2lGL7wz33ZX2bga+0FfAZ3X2byTEBLJvY01dIpyi8qjGwZZYfe1XVeB+enP64me2jI9EltGre3FR4c1Pl27IHAT5+qe9cw4+f7Md3RNz/Ud82Czm0CfjXHU6s/q++0i2/Bvx6GXoVfGh4eEJ9I4Awe6ADjH3PzAW0ExZg9cSqUNZKFILkxR8gefEHhkNyWnNH83ahnWQymTKNh65UHvAVqJUcU3lRQfnLszXuneb0INWLuLVbDYDLsgl6HNmNzt5mvh5bn5iEmukT+TX1h+SIvC6W9qy9RiDrf86Mslbnf9IWPD+9CzXUYo148izeGmGs2li4jwaNCYlg03EDDadtstNLle0nNcJg7qrMUGd0dyEvXd4fQlyaDe+2vX8KLxx08CXJ0x1tJUvUorXXCJ63ATzgSx8pOaZqNM9sKVIdP8g3SZDwP6EU3txUXowWpTo0wbslnhpkdHchq8m3X0J6unl/Fu7TelOv7o9EZ+rB9C4U6xrcLVqObFPOTx+i8GFqN+ef/WZdg1vjXjIXMyI6Et7cVN/elRSGPc40+/ePG4iIDGPmWYPiRVZTo62tXETXle0sIqs67BCar/cGfNpDMeSpckN91iNbfXsgfzLxEWkJJtN+/j8zpLtC61ODw2lYqQKAvPSbKDnm23mcCf37MyYibdosvPnyMpC1OyyBp9SDZDKZtgb1tOgC8c4HKQBs/+8JyHxsKC+AELlU5PS3RxID+IxyGBCiMZZp27+s+k+Muf8eaX/e6vMQ0ocoWFcSieLLHk2gLlvZgryoRs19xPvGxvTgxRFmdbascAIIpK23RAjOlmj6CV2SU1ntAqTG5mPhPvBye2YDpnehWLgPKPEDxAAoinBLDV9Gdxfg52fxO2Puvwf9Yh9HZ28zpnehKIpw44UVL2LM/fcgfYiCkmMqstCIYp1epXcD0KSluoX7KOBXDkLqkRcV6K8e+BU3IvDz2WM0z9pc+AX6LXBSALjQ/Fn7JE2lKFOpPnNYLMv8clohn9WKGsRA148GCIcQMA2rT0ySzmQ//OQVqea/+fIyzc5S+vA003xR22VNHHmQZD7ra8/YKAhnBJDW4nk2uRILiVNj8/1RQV+ZqX7zCbMHt0q6kuV86v3//oe3S9cGggmA3Z8BmaJMpdOeuQ9vLsqGuIePvgo/XOpxtkaSVED9gdTYZsrKgq47nJqjKl7dHyl1OUVXkxAXIqIj4clJ4nF2tleZ3bRE/QYTYlvX4EZeVKPmniK1dNYt4P4qtYYD3tpxfdKWy4csAYn9L2YHyIzpihsRvlWmGZM0h8H7Qg/WXRVPkU4pWG26DrCh0wFNKriYLV2eNVqT6s0cinD4vMMuoEdER/IThMT07MCqF9GAL3ZVdqSrPk9wQP5yyyVJ0fXc1KnGl70gxP3NSjdvu5UsZhv0e3OWZ8+Wn/urOUGaGJIuSStML8UMhzeaPkfdmPtB/TvDstBFMplMmb3C7ZqxdppuJqJRVCzog4eWDRpPbGbGUtuDWVztEs8oZ6Hr03QzaUvg2y1p6pT6KUle7KFWCyotY0P5KDFbSAegOZReETfu+2dNlBUNMRNCwJBSqWEVDakYchY/12dGxBesMEQ0AeDU/JlyavSv17YX6LcMfKt5gjgq2EIH273Wt8pIpLu2iuuxlCcmUFOQ9W5pe2YmdwjwIexga7XD93WHU0MRTCB626GPcroPVRjOZGyPgocOm6Usa/c8dh+KLTac7uxtbpc0jjtS88NZnCbEhfRu0ORRhrvIfSu1/5bdmBnecNPN9TzdkgyDWyUA5VZq/YaZA3FgTWrIRXLisSLhAC+ekcjOZrwjOR/Qns4mO6dQLzAAeO2zCpyqNb7/6GrzM69kWQmAb1GoreI3HR58OwDp9+kUPSRx5DAhBNtanrXXPquwPKjgn5Z2WrOFeoBCR+D8W6b5p9RPyZQ/PEg7r2421XYroDO6u3BaoB2rA49hdd7JnejtyIxl3uxc/Pu9xqXDCw2D8eCcnYakJ+ZqMuPLPr/ucJoeNsNsynWHE7eC5zsU+KIQxMVrSJKxiiLcKLlivmFcijKViuknZtdZ1+C+ZSGFDmdwGfDpQxRMP6aitTLnYJagtb9jKFyHAN/Hu5OobGFbv9YaysTMKkuhI7QO0buFzy61PUmyOjurtc5yuWM4P0WZSs2SaEXNL4pwo6jeG9RIMgoLpvkvHHTccoOrdGTgGYDpQxSeXdxalPNOtlcTorjjwJedL9We7VbTlHIrtd7uIcYTnk0JevANdIfkTHg2Jej3lk3s2a5bvHSokLIYULNqbGJkZ8lPBNPuzDlnRtktmeneFvH8UNdZQ9XmWxVi+H/bT6UKq+Y8JgAAAABJRU5ErkJggg==", 95, 126, 1]], "face": [["data:image/png;base64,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", 56, 56, 1], ["data:image/png;base64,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", 56, 56, 1]]};
+{ const rule = (name, [src, w, h, n = 1], unit) => `.a-${name}{width:calc(${w / n}*${unit});height:calc(${h}*${unit});background-image:url(${src});background-size:calc(${w}*${unit}) 100%;${n > 1 ? `--n:${n};--w:calc(${-w}*${unit})` : ""}}`;
+  document.head.append(el("style", {}, ["spr", "face"].flatMap(k => ART[k].map((a, i) => rule(k + i, a, ".1rem"))).concat(Object.entries(ART.icon).map(([k, a]) => rule(k, a, "var(--ic)"))).join("\n"))); }
+const img = k => el("i", { className: "art a-" + k + (k === "spr0" ? " anim" : "") });
+const face = () => el("span", { className: "face", "aria-hidden": "true" }, img("face0"), img("face1"));
+/* 系统图标：16×16 单色，自己画的 */
+const GLYPH = {
+  open: ["................", ".#############..", ".#.#.#.#.#.####.", ".#.#.#.#.#.####.", ".#.#.#.#.#.####.", ".#.#.#.#.#.####.", ".##############.", ".##############.", ".##..........##.", ".##.########.##.", ".##..........##.", ".##.######...##.", ".##..........##.", ".##############.", ".##############.", "................"],
+  folder: ["................", "................", ".######.........", ".#######........", ".##############.", ".##############.", "................", ".##############.", ".##############.", ".##############.", ".##############.", ".##############.", ".##############.", ".##############.", "................", "................"],
+  sound: ["................", ".......##.......", "......###....#..", ".....####.....#.", ".########..#..#.", ".########...#..#", ".########...#..#", ".########...#..#", ".########...#..#", ".########...#..#", ".########...#..#", ".########..#..#.", ".....####.....#.", "......###....#..", ".......##.......", "................"],
+  mute: ["................", ".......##.......", "......###.......", ".....####.......", ".########.......", ".########.#...#.", ".########.##.##.", ".########..###..", ".########..###..", ".########.##.##.", ".########.#...#.", ".########.......", ".....####.......", "......###.......", ".......##.......", "................"],
+  lang: ["................", "...##...........", ".########.......", "......##........", "..##.##.........", "...###..........", "..##.##.........", ".##...##..##....", ".........####...", ".........#..#...", "........##..##..", "........######..", "........##..##..", ".......##....##.", ".......##....##.", "................"],
+  sun: [".......##.......", ".......##.......", "..##........##..", "..##..####..##..", "....########....", "....########....", "...##########...", "##.##########.##", "##.##########.##", "...##########...", "....########....", "....########....", "..##..####..##..", "..##........##..", ".......##.......", ".......##......."],
+  moon: ["................", ".....####.......", "...####.........", "..####......#...", "..###......###..", ".####.......#...", ".####...........", ".####...........", ".#####..........", ".######.....##..", "..############..", "..############..", "...##########...", ".....######.....", "................", "................"] };
+const glyph = k => { const c = el("canvas", { width: 16, height: 16 }), x = c.getContext("2d"), e = el("i", { className: "glyph" }); GLYPH[k].forEach((s, y) => [...s].forEach((p, i) => p === "#" && x.fillRect(i, y, 1, 1))); e.style.maskImage = `url(${c.toDataURL()})`; return e; };
+
+/* ---- 音效：用振荡器现场合成，没有音频文件 ---- */
+let audio, mute = keep("mute") === "1";
+const TUNE = { move: [[1200, .025]], ok: [[880, .04], [1320, .06]], bad: [[196, .09], [147, .14]], up: [[523, .07], [659, .07], [784, .07], [1047, .2]], coin: [[988, .06], [1319, .22]], heal: [[659, .06], [880, .06], [1175, .06], [1568, .16]], launch: [[392, .06], [587, .06], [784, .06], [1175, .2]], back: [[784, .05], [523, .09]], save: [[523, .1], [784, .1], [1047, .1], [1319, .1], [1568, .32]] };
+function beep(name) { if (mute || !audio) return; let at = audio.currentTime; for (const [f, d] of TUNE[name]) { const o = audio.createOscillator(), g = audio.createGain(); o.type = "square"; o.frequency.value = f; g.gain.setValueAtTime(name === "move" ? .012 : .035, at); g.gain.exponentialRampToValueAtTime(.0005, at + d); o.connect(g).connect(audio.destination); o.start(at); o.stop(at + d); at += d * .85; } }
+for (const e of ["pointerdown", "keydown"]) addEventListener(e, () => { audio ||= new AudioContext(); }, { once: true });
+const rand = (a, b) => a + Math.random() * (b - a), GOLD = ["#ffc93c", "#fff3b0", "#e8953a"], LEAF = ["#8fe388", "#e6ffd0", "#3fae5a"];
+function burst(at, colors, n = 14, up = 60) { if (calm || !at) return; const b = at.getBoundingClientRect(); for (let i = 0; i < n; i++) { const p = el("i", "bit"); p.style.cssText = `left:${b.left + scrollX + rand(.15, .85) * b.width}px;top:${b.top + scrollY + rand(.35, .9) * b.height}px;background:${colors[i % colors.length]};--x:${rand(-24, 24)}px;--y:${-rand(up * .4, up)}px;animation-delay:${rand(0, .25)}s`; document.body.append(p); setTimeout(() => p.remove(), 1200); } }
+const replay = (e, cls, ms) => { e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls); clearTimeout(e.t); if (ms) e.t = setTimeout(() => e.classList.remove(cls), ms); };
+const quiver = i => { beep("bad"); replay(i, "shake"); };
+
+let cur = null, tab = null, pages = [], ui = {}, dirty = false, library = {}, db = null;
+try { library = JSON.parse(localStorage.getItem("names") || "{}"); } catch { }
+const say = (t, err) => { $("msg").textContent = t; $("msg").className = err ? "err" : ""; if (err) beep("bad"); };
+function ask(text, ...opts) { // opts: [文字, 值]，第一个是默认焦点；按 Esc 返回空字符串
+  const d = $("ask"); d.firstElementChild.textContent = text; d.returnValue = "";
+  d.lastElementChild.replaceChildren(...opts.map(([label, v]) => el("button", { onclick: () => d.close(v) }, label))); d.showModal(); d.querySelector("button").focus();
+  return new Promise(done => { d.onclose = () => { beep(d.returnValue ? "ok" : "back"); done(d.returnValue); }; });
+}
+const flag = (i, text) => { // 错误显示在输入框旁边
+  if (i.note) i.note.remove(); i.note = null; i.classList.toggle("bad", !!text);
+  if (text) (i.closest(".maxed") || i).after(i.note = el("span", { className: "err small", role: "alert" }, text));
+};
+// dirty：有修改还没导出；edited()：和原存档不同（导出后仍然成立）
+const edited = () => cur.doc.lang === "text" ? cur.doc.root !== cur.base.root : !!cur.diff && cur.diff.changed.size > 0;
+const state = () => dirty ? T("有未导出的修改") : edited() ? T("已导出") : "";
+const status = () => { $("finfo").textContent = tr(cur.doc.label); $("state").textContent = state(); $("state").className = dirty ? "unsaved" : ""; R.classList.toggle("dirty", dirty); };
+const track = () => cur.diff ||= diffOf(cur.base.root, cur.doc.root);
+const touch = (o, k, v) => { if (o) { if (cur.diff) cur.diff.check(o, k, v); else track(); } dirty = edited(); status(); };
+const before = o => cur.diff && cur.diff.twin.get(o);
+const inner = x => isR(x) || Array.isArray(x) ? x : x && x["@a"] || x; // MV 的数组外面包了一层
+const prop = (o, k) => { if (isR(o)) return "@" + k; const c = camel(k); return c in o && !("_" + c in o) ? c : "_" + c; };
+const shown = v => { const l = leaf(v); return l.kind === "bool" ? l.text === "true" ? T("开启") : T("关闭") : l.kind === "ro" ? tr(l.text) : l.text.length > 30 ? l.text.slice(0, 30) + "…" : l.text || T("（空白）"); };
+function mark(node, o, k, getv, setv, opt = {}) { // 和原存档不同时，在下面显示原值和「撤销」
+  const i = node.matches("input") ? node : node.querySelector("input"); if (!i) return node;
+  const text = () => { const l = leaf(getv()); return l.kind + l.text; }, note = el("span", { className: "was small" }), wrap = el("span", { className: "tracked" }, node, note); let last = text();
+  const old = v => v === null || v === undefined ? opt.none || T("（空）") : shown(v);
+  const sync = () => {
+    const w = cur.diff && cur.diff.was(o, k), on = !!w && !sameLeaf(w.v, getv()); i.classList.toggle("changed", on); note.hidden = !on; i.dispatchEvent(new Event("marked", { bubbles: true })); // 通知外层的折叠标题
+    if (on) note.replaceChildren(T("原值 {0}", old(w.v)), el("button", { type: "button", "aria-label": T("{0} 撤销，恢复为 {1}", i.getAttribute("aria-label"), old(w.v)), onclick: e => {
+      e.preventDefault(); const now = getv();
+      if (isR(w.v) && w.v.t === '"' && isR(now)) now.v = w.v.v.slice(); else setv(w.v === undefined ? null : w.v);
+      if (opt.undo) opt.undo(); const l = leaf(getv());
+      if (i.type === "checkbox") i.checked = l.text === "true"; else i.last = i.value = getv() === null || getv() === undefined ? opt.none || "" : l.text;
+      last = text(); flag(i); touch(o, k, getv()); say(""); beep("back"); i.dispatchEvent(new Event("undo")); sync(); i.focus();
+    } }, T("撤销")));
+  };
+  i.addEventListener("change", () => { const t = text(); if (t !== last) { last = t; touch(o, k, getv()); } sync(); }); sync(); return wrap;
+}
+const nm = (table, id) => { const x = db && db[table] && db[table][id]; return Array.isArray(x) ? x[0] : x || ""; };
+const LABELS = { gold: "金钱", level: "等级", exp: "经验", hp: "HP", mp: "MP", sp: "SP", tp: "TP", name: "名字", nickname: "称号", steps: "步数", items: "物品", weapons: "武器", armors: "防具", skills: "技能", states: "状态", equips: "装备", actors: "角色", class_id: "职业", actor_id: "角色编号", param_plus: "能力加成", save_count: "存档次数", battle_count: "战斗次数", map_id: "地图", variables: "变量", switches: "开关", self_switches: "独立开关", party: "队伍", system: "系统", player: "玩家位置", playtime_s: "游玩时间", x: "X 坐标", y: "Y 坐标" };
+const snake = k => k.replace(/^[@_:]/, "").replace(/([a-z])([A-Z])/g, "$1_$2").toLowerCase(), labelOf = k => T(LABELS[snake(k)] || "");
+
+/* ---- 输入控件 ---- */
+function editor(getv, setv, label) {
+  const l = leaf(getv());
+  if (l.kind === "ro") return el("span", { className: "dim" }, tr(l.text));
+  if (l.kind === "bool") return el("input", { type: "checkbox", checked: l.text === "true", "aria-label": label, onchange: e => { setv(parseLeaf(getv(), e.target.checked)); say(""); beep("ok"); } });
+  const i = el("input", { value: l.text, className: l.kind === "num" ? "num" : "", "aria-label": label });
+  i.onchange = () => { try { setv(parseLeaf(getv(), i.value)); flag(i); say(""); beep("ok"); } catch (e) { i.value = leaf(getv()).text; flag(i, T("{0}，已恢复原值", tr(e.message))); quiver(i); } };
+  i.oninput = () => flag(i);
+  return i;
+}
+// fn 返回文字时，作为提醒显示在输入框旁边（数值仍会写入）
+function intInput(value, label, fn, min = -Infinity) {
+  const i = el("input", { className: "num", value: String(value), inputMode: "numeric", "aria-label": label }); i.last = i.value;
+  i.onchange = () => { try {
+    const t = i.value.trim(), v = mkInt(cur.m.ruby, t), from = Number(i.last); if (num(v) < min) throw new Error(T("不能小于 {0}", min)); const w = fn(v); i.last = i.value = t; flag(i, typeof w === "string" ? w : ""); say("");
+    if (num(v) !== from) i.dispatchEvent(new CustomEvent("step", { bubbles: true, detail: { from, to: num(v), label } }));
+  } catch (e) { i.value = i.last; flag(i, T("{0}，已恢复原值", tr(e.message))); quiver(i); } };
+  i.oninput = () => flag(i);
+  return i;
+}
+
+/* ---- 「最大」按钮：上限取自引擎默认规则 ---- */
+const LIMIT = { item: 99, hp: 9999, mp: 9999, sp: 9999, tp: 100, plus: i => i < 2 ? 9999 : 999, gold: () => cur.m.ruby && !cur.m.actors.concat(cur.m.others).some(a => get(a, "param_plus")) ? 9999999 : 99999999, level: a => (db && db.maxlv && db.maxlv[get(a, "actor_id")]) || 99 };
+function withMax(input, max) {
+  const b = el("button", { type: "button", title: T("设为 {0}", max), "aria-label": T("{0} 设为最大值 {1}", input.getAttribute("aria-label"), max), onclick: e => {
+    e.preventDefault(); input.focus({ preventScroll: true }); // 按钮随后会隐藏，先把焦点交给输入框
+    input.value = String(max); input.dispatchEvent(new Event("change"));
+  } }, T("最大")), sync = () => { b.hidden = Number(input.value) >= max; }; // 已达到或超过上限时不显示，也就不会被改小
+  input.addEventListener("change", sync); input.addEventListener("undo", sync); sync();
+  return el("span", { className: "maxed" }, input, b);
+}
+let bulk = false; // 一次改多项时，只在最后出声和提示
+$("view").addEventListener("step", e => { // 数值变化时的游戏反馈，不影响数据
+  const i = e.target, { from, to, label } = e.detail, up = to > from, row = i.closest(".item"), who = !row && i.closest(".actor"), lv = who && i.closest("[data-k=level]"), at = row ? row.querySelector("i.art") : who ? who.querySelector(".face") : i.closest(".purse") && i.closest(".purse").querySelector("i.art");
+  const p = el("b", { className: "pop", "aria-hidden": "true" }, (up ? "+" : "") + (to - from)); (i.closest(".tracked") || i.parentElement).append(p); setTimeout(() => p.remove(), 950);
+  if (up && who) { replay(at, "cheer", 1800); burst(at, lv ? GOLD : LEAF, 14, 80); if (lv) { const b = el("b", { className: "lvup num" }, "LEVEL UP!"); at.append(b); setTimeout(() => b.remove(), 1800); } }
+  else if (at && at.matches("i")) { replay(at, "hop"); if (up) burst(at, GOLD, 8, 36); }
+  if (bulk) return; beep(!up ? "ok" : lv ? "up" : who ? "heal" : "coin");
+  say(lv && up ? T("{0}升到了 {1} 级！", who.querySelector("h2 span").textContent, to) : T("{0}：{1} → {2}", who ? who.querySelector("h2 span").textContent + " " + label : label, from, to));
+});
+
+/* ---- 带搜索的列表 ---- */
+function grid(rows, opts) { // rows(showAll) -> [{id, name, desc, on, make}]
+  const st = ui[opts.key || tab] ||= { q: "", all: !!opts.all }; // 切换页签后仍保留搜索条件
+  const box = el("div"), q = el("input", { type: "search", value: st.q, placeholder: T("按名称、编号或说明搜索"), "aria-label": T("搜索") });
+  const all = el("input", { type: "checkbox", checked: st.all }), body = el("div", { className: "grid" + (opts.wide ? " wide" : "") }), note = el("p", { className: "dim small note" });
+  const draw = () => {
+    st.q = q.value; st.all = all.checked;
+    const s = q.value.trim().toLowerCase(), hit = rows().filter(r => (all.checked || s || r.on) && (!s || (r.id + " " + r.name + " " + (r.desc || "") + " " + (r.find || "")).toLowerCase().includes(s)));
+    body.replaceChildren(...hit.slice(0, 600).map(r => el("div", { className: "item" + (opts.icon ? "" : " noicon") + (r.tree ? " full" : ""), "data-id": r.id }, opts.icon ? img(opts.icon) : null, el("div", {}, r.tree ? r.tree() : r.name || el("span", { className: "dim" }, T("（未命名）")), r.tree ? null : el("span", { className: "id" }, String(r.id)), r.desc ? el("div", { className: "small desc" }, r.desc) : null), r.make ? r.make() : null)));
+    note.textContent = hit.length > 600 ? T("共 {0} 项，只显示前 600 项，请用搜索缩小范围", hit.length) : hit.length ? T("{0} 项", hit.length) : T("没有匹配的内容");
+  };
+  q.oninput = draw; all.onchange = draw; draw();
+  box.append(el("div", { className: "row find" }, q, el("label", { className: "small" }, all, opts.allText), opts.extra || null), body, note);
+  box.show = id => { q.value = ""; draw(); const i = body.querySelector(`[data-id="${id}"] input`); if (i) { i.focus(); i.select(); } }; return box;
+}
+const idsOf = (table, extra) => [...new Set([...Object.keys(db ? db[table] : {}).map(Number), ...extra])].sort((a, b) => a - b);
+
+/* ---- 各页面。每类内容只用一个图标，数量再多也不用另配 ---- */
+const ICON = { items: "bag", weapons: "sword", armors: "shield", variables: "scroll", switches: "lever", self: "lever", py: "scroll", text: "scroll", party: "gold", all: "book" };
+function bagView(table) {
+  const bag = cur.m.bags[table], own = () => new Map(pairs(bag).map(([k, v]) => [Number(k), v]));
+  const put = id => v => putPair(bag, id, v === null || num(v) === 0 ? null : v);
+  const addId = el("input", { className: "num", placeholder: T("编号"), "aria-label": T("按编号添加") });
+  const extra = db ? null : el("span", { className: "row small" }, addId, el("button", { className: "btn cut", onclick: () => {
+    const t = addId.value.trim(), id = Number(t); if (!/^[1-9]\d*$/.test(t)) { quiver(addId); return flag(addId, T("请输入大于 0 的整数编号")); }
+    flag(addId); if (own().has(id)) say(T("编号 {0} 已经有 {1} 个，可以直接改数量。", id, num(own().get(id)))); else { putPair(bag, id, 1); touch(bag, id, 1); beep("coin"); say(T("已添加编号 {0}，数量是 1。", id)); }
+    addId.value = ""; g.show(id);
+  } }, T("按编号添加")));
+  const g = grid(() => { const o = own(), was = new Set(pairs(before(bag)).map(([k]) => Number(k))); return idsOf(table, [...o.keys(), ...was]).map(id => ({ id, name: nm(table, id), desc: db && db[table][id] ? db[table][id][1] : "", on: o.has(id) || was.has(id), make: () => mark(withMax(intInput(o.has(id) ? num(own().get(id) ?? 0) : 0, nm(table, id) || T("编号 {0}", id), put(id), 0), LIMIT.item), bag, id, () => own().get(id), put(id), { none: "0" }) })); }, { icon: ICON[table], allText: T("显示未拥有的"), extra });
+  return el("div", {}, el("p", { className: "dim small" }, T("数量改成 0 就是移除。多数游戏的上限是 99，超过可能被游戏改回。")), g);
+}
+function fold(key, label, body, count) { // 折叠区：记住开合；收起时也能看出里面改了几项
+  const st = ui[key] ||= { open: false }, sum = el("summary"), d = el("details", { className: "fold", open: st.open }, sum, body);
+  const draw = () => { const n = count(); sum.replaceChildren(label(), n ? el("span", { className: "tag small" }, " " + T("已改 {0} 项", n)) : ""); };
+  d.addEventListener("marked", draw); d.ontoggle = () => { st.open = d.open; }; draw(); return d;
+}
+function actorView(a) {
+  const f = el("div", { className: "stats" }), more = el("div", { className: "fields" }), title = el("span"), id = get(a, "actor_id"), st = db ? db.stats : {};
+  const add = (label, input, to = f, k = "") => to.append(el("label", { "data-k": k }, el("span", { className: to === f ? "k" : "" }, label), input));
+  const field = (k, make, opt) => { const g = () => get(a, k), s = v => set(a, k, v); return mark(make(g, s), a, prop(a, k), g, s, opt); };
+  if (leaf(get(a, "name")).kind === "str") add(T("名字"), field("name", (g, s) => editor(g, s, T("名字"))), more);
+  const cls = get(a, "class_id");
+  const exp = get(a, "exp"), own = !!exp && typeof exp === "object" && !leaf(exp), eo = own ? exp : a, ek = own ? cls : prop(a, "exp"), ev = () => own ? (pairs(exp).find(p => Number(p[0]) === Number(cls)) || [])[1] : get(a, "exp"); // 改等级会连带改经验值
+  add(st.level || T("等级"), field("level", g => withMax(intInput(num(g()), T("等级"), v => {
+    const synced = setLevel(cur.m, a, v, db); if (synced) touch(eo, ek, ev());
+    return [num(v) > LIMIT.level(a) ? T("超过了通常的上限 {0}，游戏可能不支持。", LIMIT.level(a)) : "", synced ? "" : T("没有游戏数据，经验值无法同步，等级之后可能变回去。请先载入游戏文件夹再改一次。")].join("");
+  }, 1), LIMIT.level(a)), { undo: () => { const w = track().was(eo, ek); if (!w) return; if (own) putPair(exp, cls, w.v ?? null); else if (w.v !== undefined) set(a, "exp", w.v); touch(eo, ek, ev()); } }), f, "level");
+  for (const k of ["hp", "mp", "sp", "tp"]) { const v = get(a, k); if (v !== undefined && leaf(v).kind === "num") add(st[k] || k.toUpperCase(), field(k, (g, s) => withMax(intInput(leaf(g()).text, T("当前 {0}", st[k] || k.toUpperCase()), s, 0), LIMIT[k])), f, k); }
+  const plus = list(get(a, "param_plus")), def = [T("最大HP"), T("最大MP"), T("攻击"), T("防御"), T("魔攻"), T("魔防"), T("敏捷"), T("幸运")], bonus = i => T("{0} 加成", (db && db.params[i]) || def[i] || T("能力 {0}", i));
+  plus.forEach((v, i) => add(bonus(i), mark(withMax(intInput(num(v), bonus(i), n => plus[i] = n), LIMIT.plus(i)), inner(get(a, "param_plus")), i, () => plus[i], n => plus[i] = n), more));
+  for (const [k, v] of isR(a) ? a.iv : []) if (/_plus$/.test(k.name) && typeof v === "number") { const b = k.name.slice(1, -5), label = T("{0} 加成", st[b] || st[b.replace("max", "")] || b); add(label, field(k.name.slice(1), (g, s) => withMax(intInput(v, label, s), /^max/.test(b) ? 9999 : 999)), more); }
+  const eq = list(get(a, "equips")).map(e => { const id = get(e, "item_id"), c = get(e, "class") ?? get(e, "data_class"), s = isR(c) ? latin(c.v) : String(c || ""); return id ? nm(/weapon/i.test(s) ? "weapons" : "armors", id) || T("编号 {0}", id) : null; }).filter(Boolean);
+  const folds = el("div", { className: "folds" }), sk = list(get(a, "skills")), box = el("section", { className: "actor" }, face(), el("h2", {}, title, nm("classes", cls) ? el("span", {}, nm("classes", cls)) : null), f, el("p", { className: "small dim eq" }, T("已装备：{0}", eq.join(T("、")) || T("无"))), folds);
+  const rename = () => { title.textContent = str(get(a, "name")) || T("（无名角色）"); }; rename(); more.addEventListener("marked", rename);
+  if (more.children.length) folds.append(fold("more" + id, () => more.children.length === 1 ? T("更多属性") : T("名字和能力加成"), more, () => more.querySelectorAll("input.changed").length));
+  const so = inner(get(a, "skills")), learn = (id, on) => { const i = sk.indexOf(id); if (on && i < 0) sk.push(id); else if (!on && i >= 0) sk.splice(i, 1); sk.sort((x, y) => x - y); };
+  if (sk.every(x => typeof x === "number")) folds.append(fold("skillfold" + id, () => T("技能（{0} 个）", sk.length), grid(() => idsOf("skills", [...sk, ...list(before(so))]).map(id => ({ id, name: nm("skills", id), desc: db && db.skills[id] ? db.skills[id][1] : "", on: sk.includes(id) || list(before(so)).includes(id), make: () => mark(el("input", { type: "checkbox", checked: sk.includes(id), "aria-label": nm("skills", id) || T("技能 {0}", id), onchange: e => { learn(id, e.target.checked); beep("ok"); } }), so, id, () => sk.includes(id), v => learn(id, v)) })), { key: "skills" + id, allText: T("显示未学会的") }), () => { const b = before(so), old = b ? list(b) : sk; return sk.filter(x => !old.includes(x)).length + old.filter(x => !sk.includes(x)).length; }));
+  return box;
+}
+function overview() {
+  const m = cur.m, box = el("div"), label = db && db.currency ? T("金钱（{0}）", db.currency) : T("金钱"), team = el("div", {}, ...m.actors.map(actorView));
+  const purse = el("label", { className: "purse" }, img("gold"), el("span", {}, label), mark(withMax(intInput(num(get(m.party, "gold")), T("金钱"), v => set(m.party, "gold", v), 0), LIMIT.gold()), m.party, prop(m.party, "gold"), () => get(m.party, "gold"), v => set(m.party, "gold", v)));
+  const heal = el("button", { className: "btn cut", title: T("把队伍里每个人的 HP 和 MP 设为最大值"), onclick: () => { // 逐个按「最大」，走的是同一套校验和改动记录
+    const b = [...team.querySelectorAll(":is([data-k=hp],[data-k=mp],[data-k=sp]) .maxed>button:not([hidden])")]; bulk = true; try { for (const x of b) x.click(); } finally { bulk = false; }
+    heal.focus(); beep(b.length ? "heal" : "bad"); say(b.length ? T("全员的 HP 和 MP 都满了，可以逐项撤销。") : T("全员的 HP 和 MP 已经是满的。"));
+  } }, T("全员回满"));
+  box.append(el("div", { className: "tools" }, purse, el("span", { className: "grow" }), m.actors.length ? heal : ""), team);
+  if (m.others.length) { const o = el("div", {}, ...m.others.map(actorView)); box.append(fold("others", () => T("不在队伍里的角色（{0} 个）", m.others.length), o, () => o.querySelectorAll("input.changed").length)); }
+  return box;
+}
+function slotView(table) { // 变量、开关
+  const arr = cur.m[table], a = list(arr), isVar = table === "variables";
+  const ids = () => idsOf(table, a.keys()).filter(i => i > 0);
+  return el("div", {}, el("p", { className: "dim small" }, T("这些是剧情和系统用的数据，改错可能卡住剧情。名称是制作者在游戏里写的原文。")), grid(() => ids().map(id => ({
+    id, name: nm(table, id), on: !!nm(table, id) || (a[id] !== null && a[id] !== undefined), make: () => {
+      const v = a[id], g = () => a[id], o = inner(arr), label = nm(table, id) || (isVar ? T("变量 {0}", id) : T("开关 {0}", id));
+      const s = n => { const w = n === 0 || n === false ? track().was(o, id) : null; setAt(arr, id, w && (w.v === null || w.v === undefined) ? null : n); }; // 原来是空的，改回 0 / 关闭时仍写空
+      if (!isVar) return mark(el("input", { type: "checkbox", checked: v === true, "aria-label": label, onchange: e => { s(e.target.checked); beep("ok"); } }), o, id, g, s, { none: T("关闭") });
+      if (v === null || v === undefined || typeof v === "number" && Number.isInteger(v)) return mark(intInput(v ?? 0, label, s), o, id, g, s, { none: "0" });
+      return leaf(v) ? mark(editor(g, n => a[id] = n, label), o, id, g, n => a[id] = n) : el("span", { className: "dim" }, T("请在「全部数据」里改"));
+    }
+  })), { icon: ICON[table], allText: T("包括未命名、未使用的") }));
+}
+const selfName = k => { const [m, e, s] = k.split(","); return `${nm("maps", m) || T("地图 {0}", m)} / ${nm("events", m + "," + e) || T("事件 {0}", e)} / ${s}`; };
+function selfView() { return grid(() => kids(cur.m.self).map(([k, v, w]) => ({ id: k, name: selfName(k), on: true, make: () => { const s = n => { v = n; w(n); }; return mark(editor(() => v, s, selfName(k)), cur.m.self, k, () => v, s); } })), { icon: ICON.self, allText: T("全部"), all: true }); }
+/* ---- Ren'Py 变量 ---- */
+const PYTYPE = { int: "整数", float: "小数", str: "文字", bool: "是/否", none: "空", bytes: "二进制" }, PYBOX = { dict: "字典", list: "列表", tuple: "元组", set: "集合", global: "引用", obj: "对象" };
+function pyView() {
+  const h = new Map(), rows = kids(cur.doc.root).map(([k, v, w]) => {
+    const name = k.replace(/^store\./, ""), l = leaf(v), inner = /(^|\.)_/.test(name);
+    return { id: T(v instanceof PLeaf ? PYTYPE[v.type] : PYBOX[v.t]), name, on: !inner && !(l && l.kind === "ro"), find: l ? l.text : pyName(v), desc: cur.doc.undone.has(k) ? T("存档时刚变动过，读档后可能被游戏改回去。换一个稍后的存档再改更可靠。") : "",
+      tree: l ? null : () => el("div", { className: "tree" }, treeRow([name, v, w], cur.doc.root, h, false)), make: l ? () => { const s = n => { w(n); v = n; }; return mark(editor(() => v, s, name), cur.doc.root, k, () => v, s); } : null };
+  }).sort((a, b) => a.name.localeCompare(b.name));
+  return el("div", {}, el("p", { className: "dim small" }, T("名称是制作者在代码里写的变量名。列表、字典和对象可以点开修改里面的内容。")), grid(() => rows, { icon: ICON.py, wide: true, allText: T("显示引擎内部变量") }));
+}
+/* ---- 全部数据（树） ---- */
+function hints() { // 容器 -> 它的下标 / 数值对应哪张名称表
+  const h = new Map(), m = cur.m; if (!m) return h;
+  for (const t of ["items", "weapons", "armors"]) if (m.bags[t]) h.set(m.bags[t], { key: t });
+  for (const t of ["variables", "switches"]) if (m[t]) { h.set(m[t], { key: t }); if (!isR(m[t]) && m[t]["@a"]) h.set(m[t]["@a"], { key: t }); }
+  if (m.self) h.set(m.self, { self: true });
+  for (const a of [...m.actors, ...m.others]) for (const t of ["skills", "states"]) { const x = get(a, t); if (x) { h.set(x, { val: t }); if (!isR(x) && x["@a"]) h.set(x["@a"], { val: t }); } }
+  return h;
+}
+function treeRow([k, v, w], parent, h, open) {
+  const hint = h.get(parent), s = snake(k), refs = { class_id: "classes", map_id: "maps", state_id: "states", skill_id: "skills" };
+  const tag = hint ? hint.key ? nm(hint.key, k) : hint.self ? selfName(k) : hint.val ? nm(hint.val, v) : "" : labelOf(k);
+  const ref = refs[s] && typeof v === "number" ? nm(refs[s], v) : "", l = leaf(v), title = [el("span", {}, tr(k)), tag ? el("span", { className: "tag" }, tag) : null, ref ? el("span", { className: "tag" }, "= " + ref) : null];
+  if (l) { const s = n => { v = n; w(n); }; return el("div", { className: "leaf" }, ...title, mark(editor(() => v, s, tag || k), parent, k, () => v, s)); }
+  const c = kids(v), who = v instanceof PObj ? pyName(v) : "", d = el("details", {}, el("summary", {}, ...title.flatMap(x => x ? [x, " "] : []), el("span", { className: "dim small" }, (who ? "「" + who.slice(0, 40) + "」 " : "") + (v instanceof PObj ? (v.name || T(PYBOX[v.t])) + " " : isR(v) && v.cls && v.cls.name ? v.cls.name + " " : "") + T("{0} 项", c.length))));
+  const fill = () => { if (d.children.length < 2) d.append(el("div", {}, ...kids(v).slice(0, 2000).map(x => treeRow(x, v, h, false)))); };
+  d.ontoggle = () => { if (d.open) fill(); }; if (open) { fill(); d.open = true; } return d;
+}
+function treeView() {
+  const h = hints(), root = cur.doc.root, tops = Array.isArray(root) && root.length === 1 ? kids(root[0]) : kids(root), box = el("div", { className: "tree" });
+  const st = ui[tab] ||= { q: "" }, q = el("input", { type: "search", value: st.q, placeholder: T("搜索名称或数值，例如 gold"), "aria-label": T("搜索全部数据") }), out = el("div", { style: "margin-top:1rem" });
+  const draw = () => {
+    const s = q.value.trim().toLowerCase(); st.q = q.value;
+    if (!s) return out.replaceChildren(...tops.map(x => treeRow(x, Array.isArray(root) && root.length === 1 ? root[0] : root, h, tops.length < 4)));
+    const hit = [], seen = new Set();
+    const todo = [[root, ""]]; for (let i = 0; i < todo.length && hit.length < 200; i++) { const [v, path] = todo[i]; if (seen.has(v)) continue; seen.add(v); const hv = h.get(v); for (const x of kids(v)) { const [k, c] = x, l = leaf(c), t = hv && hv.key ? nm(hv.key, k) : hv && hv.val ? nm(hv.val, c) : hv && hv.self ? selfName(k) : labelOf(k); if ((k + " " + t + " " + (l ? l.text : "")).toLowerCase().includes(s)) hit.push([path, x, v]); if (!l) todo.push([c, path + k + " › "]); } }
+    out.replaceChildren(...hit.map(([p, x, v]) => el("div", {}, el("div", { className: "dim small" }, p), treeRow(x, v, h, false))), el("p", { className: "dim small" }, hit.length >= 200 ? T("结果太多，只显示前 200 个") : T("{0} 个结果", hit.length)));
+  };
+  let timer; q.oninput = () => { clearTimeout(timer); timer = setTimeout(draw, 200); }; draw(); box.append(q, out); return box;
+}
+function textView() { const crlf = /\r\n/.test(cur.base.root) && !/(^|[^\r])\n/.test(cur.base.root); return el("textarea", { value: cur.doc.root, spellcheck: false, "aria-label": T("文件内容"), oninput: e => { cur.doc.root = crlf ? e.target.value.replace(/\n/g, "\r\n") : e.target.value; touch(); } }); } // textarea 会把换行统一成 \n，写回时要还原
+
+/* ---- 存档页 ---- */
+function show(name) { // 只换内容，不重建页签，键盘焦点才不会丢
+  tab = name;
+  for (const b of $("tabs").children) { const on = b.id === "tab-" + name; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; if (on) { $("view").setAttribute("aria-labelledby", b.id); b.scrollIntoView({ block: "nearest", inline: "nearest" }); } }
+  $("view").replaceChildren(pages.find(x => x[0] === name)[2]());
+}
+function render() {
+  const m = cur.m, t = [], add = (id, label, make) => t.push([id, label, make]);
+  if (cur.doc.lang === "text") add("text", T("文本"), textView);
+  else {
+    if (cur.doc.lang === "pickle") add("py", T("变量"), pyView);
+    if (m) { add("party", T("角色和金钱"), overview); for (const [k, n] of [["items", T("物品")], ["weapons", T("武器")], ["armors", T("防具")]]) if (m.bags[k]) add(k, n, () => bagView(k)); if (m.variables) add("variables", T("变量"), () => slotView("variables")); if (m.switches) add("switches", T("开关"), () => slotView("switches")); if (m.self) add("self", T("独立开关"), selfView); }
+    add("all", T("全部数据"), treeView);
+  }
+  pages = t; $("tabs").setAttribute("aria-label", T("存档内容")); $("tabs").replaceChildren(...t.map(([id, n]) => el("button", { role: "tab", id: "tab-" + id, "aria-controls": "view", onclick: () => { beep("move"); show(id); } }, img(ICON[id]), n)));
+  show(t.some(x => x[0] === tab) ? tab : t[0][0]);
+  const g = $("game"); g.replaceChildren(el("option", { value: "" }, T("未载入（只显示编号）")), ...Object.keys(library).map(k => el("option", { value: k }, k))); g.value = db ? db.title : ""; $("src").hidden = !m;
+  const w = cur.doc.exact === false ? T("这个存档原样写回后和原文件不完全相同，修改有风险，请务必保留原文件。") : m && !db ? T("还没有这个游戏的名称数据，现在只能显示编号。把游戏文件夹拖进来，就会显示物品、变量等的游戏内名称。") : "";
+  $("warn").textContent = w; $("warn").hidden = !w; status();
+  const c = cart(tileOf(cur), true); $("mini").replaceChildren(c); $("sname").textContent = titleOf(cur); $("fname").textContent = cur.name; $("fname").hidden = titleOf(cur) === cur.name;
+}
+const flip = d => { const i = pages.findIndex(p => p[0] === tab), had = $("tabs").contains(document.activeElement) || $("view").contains(document.activeElement) || document.activeElement === document.body; show(pages[(i + d + pages.length) % pages.length][0]); beep("move"); if (had) $("tab-" + tab).focus(); };
+
+/* ---- 主界面：每份存档、每个记住的文件夹是一张卡带 ---- */
+const ENGINE = { rvdata2: ["RPG Maker VX Ace", "#2f6fd0"], rvdata: ["RPG Maker VX", "#2a5bb0"], rxdata: ["RPG Maker XP", "#8a5a12"], rpgsave: ["RPG Maker MV", "#127a6b"], rmmzsave: ["RPG Maker MZ", "#127a6b"], save: ["Ren'Py", "#b8327a"] };
+let at = 0, tiles = [], found = { title: "", files: [] }, folders = [], inSave = false;
+const sameFile = f => !!cur && (f === cur.file || !!f.src && f.src === cur.src);
+const titleOf = c => db && c.m ? db.title : c.from || c.name;
+const when = ms => new Date(ms).toLocaleString(R.lang, { dateStyle: "medium", timeStyle: "short" });
+function tileOf(f, title) { const [engine, color] = ENGINE[f.name.split(".").pop().toLowerCase()] || [f.doc ? tr(f.doc.label) : "", "#5a5f80"], n = /(auto|quick)?-?\d+(-\d+)?/i.exec(f.name.replace(/\.\w+$/, "").replace(/-LT\d+$/, "")); return { title: title || (f.doc ? titleOf(f) : f.name), no: n ? n[0].replace(/^\D+/, "") : "", engine, color, small: f.name }; }
+function cart(t, mini) { const c = el("span", { className: "cart" + (mini ? " mini" : "") }, el("span", { className: "lab" }, mini ? null : el("b", {}, t.title), t.no ? el("span", { className: "num" }, t.no) : glyph(t.glyph || "open")), mini ? null : el("small", {}, t.small)); c.style.setProperty("--c", t.color); return c; }
+function pick(i, quiet) {
+  if (i !== at && !quiet) beep("move"); at = i; [...$("shelf").children].forEach((b, n) => b.classList.toggle("on", n === i)); const t = tiles[i];
+  $("gname").textContent = t.title; $("ginfo").replaceChildren(...t.info.filter(Boolean).map(x => el("span", {}, x)), t.open === resume && state() ? el("span", { className: dirty ? "unsaved" : "" }, state()) : "");
+  $("acts").hidden = !folders.length; $("acts").replaceChildren(...(t.acts || []).map(([label, f]) => el("button", { className: "btn cut", onclick: f }, label)));
+}
+function shelf(reset) {
+  if (reset) at = 0; const list = found.files.slice(), mine = cur && { ...tileOf(cur), open: resume, info: [cur.name, tr(cur.doc.label), when(cur.time), cur.m && cur.m.actors.length ? T("{0} 名角色", cur.m.actors.length) : ""] };
+  tiles = [...(mine && !list.some(sameFile) ? [mine] : []),
+    ...list.map((f, i) => sameFile(f) ? mine : { ...tileOf(f, found.title), info: [f.name, tileOf(f).engine, when(f.lastModified), i ? "" : T("最新的存档")], open: () => openFound(f) }),
+    ...folders.map(x => ({ title: x.title || x.name, glyph: "folder", color: "#454a6b", small: T("最新存档"), info: [T("记住的文件夹"), x.name, T("上次打开：{0}", when(x.used))], open: () => openFolder(x.dir, true), acts: [[T("列出所有存档"), () => openFolder(x.dir, false)], [T("忘记这个文件夹"), async () => { await store("readwrite", s => s.delete(x.id)); await drawRecent(); focusTile(); }]] })),
+    { title: T("打开存档"), info: [T("点这里选择存档文件，或直接把它拖进来。")], open: () => $("fSave").click(), add: true }];
+  const more = tiles.length > 1 ? T("打开其他存档") : T("打开存档"); at = Math.min(at, tiles.length - 1); $("shelf").setAttribute("aria-label", T("存档"));
+  $("shelf").replaceChildren(...tiles.map((t, i) => el("button", { className: "tile", "aria-label": t.add ? more : [t.title, t.small].join(" "), onfocus: () => { if (at !== i) pick(i); }, onpointermove: () => { if (at !== i) pick(i); }, onclick: e => { pick(i, true); if (!t.add) { const b = e.currentTarget; b.classList.add("go"); setTimeout(() => b.classList.remove("go"), 700); beep("launch"); } t.open(); } }, t.add ? el("span", { className: "cart add cut" }, el("span", { className: "num" }, "+"), more) : cart(t)))); pick(at, true);
+}
+const focusTile = () => { const b = $("shelf").children[at]; if (b && !inSave) b.focus(); };
+const relang = () => { lang = lang === "zh" ? "en" : "zh"; keep("lang", lang); say(""); words(); }, retheme = () => { keep("theme", R.classList.toggle("dark") ? "dark" : "light"); paint(); words(true); };
+const themeWord = () => R.classList.contains("dark") ? T("白色模式") : T("深色模式"), other = () => lang === "zh" ? "English" : "中文";
+function dock() {
+  const d = (g, label, f, again) => el("button", { onclick: () => { f(); if (again) { beep("ok"); $("dock").children[again].focus(); } } }, el("span", { className: "cut" }, glyph(g)), label);
+  const h = el("button", { id: "hero", "aria-label": T("和小助手说话") }, el("span", { className: "fig" }, img("spr0"), img("spr1")));
+  h.onclick = () => { const L = [T("动手之前，先备份原存档哦。"), T("给我看看游戏文件夹，我就能认出物品的名字。"), cur ? T("改过的地方会变成绿色，想反悔就点「撤销」。") : T("点一张卡带，或把存档拖进来吧。")]; h.n = ((h.n ?? -1) + 1) % L.length; const old = h.querySelector(".bubble"); if (old) old.remove(); const b = el("span", { className: "bubble", role: "status" }, L[h.n]); h.append(b); replay(h, "cheer", 900); beep("ok"); setTimeout(() => b.remove(), 4500); };
+  $("dock").replaceChildren(d("open", T("选择存档"), () => $("fSave").click()), d("folder", T("选择游戏文件夹"), pickGame), d(mute ? "mute" : "sound", mute ? T("音效 关") : T("音效 开"), () => { mute = !mute; keep("mute", mute ? "1" : "0"); dock(); }, 2), d("lang", other(), relang, 3), d(R.classList.contains("dark") ? "sun" : "moon", themeWord(), retheme, 4), h);
+}
+function words(light) { // 换语言或主题后重写固定文字；light 时存档页内容不用重建
+  R.lang = lang === "zh" ? "zh-CN" : "en"; document.title = T("存档修改器"); for (const e of document.querySelectorAll("[data-t]")) e.textContent = T(e.dataset.t); dock(); 
+  for (const [id, g, label, f] of [["lang2", "lang", other(), relang], ["theme2", R.classList.contains("dark") ? "sun" : "moon", themeWord(), retheme]]) { const b = $(id); b.replaceChildren(glyph(g)); b.title = label; b.setAttribute("aria-label", label); b.onclick = () => { f(); beep("ok"); }; }
+  const k = (keys, w, f) => el(f ? "button" : "span", f ? { tabIndex: -1, onclick: f } : { className: "kb" }, el("span", { className: "key" }, keys), " " + w); $("keys").replaceChildren(k("↑↓←→", T("移动")), k("Enter", inSave ? T("确定") : T("打开")), ...(inSave ? [k("Esc", T("主界面"), home)] : []));
+  if (light) return; if (cur) render(); shelf();
+}
+let busy = Promise.resolve();
+const go = to => busy = busy.then(async () => { // 波浪涨满屏幕，换好画面再退下去
+  if (inSave === to) return; if (!calm) { R.classList.add("trans"); level = 1.25; await new Promise(r => setTimeout(r, 420)); }
+  inSave = to; $("home").hidden = to; $("save").hidden = !to; scrollTo(0, 0); words(true); level = to ? .13 : .3; if (to) $("tab-" + tab).focus(); else { shelf(); focusTile(); }
+  if (!calm) { await new Promise(r => setTimeout(r, 380)); R.classList.remove("trans"); }
+});
+const home = () => { if (!inSave) return; if (document.activeElement) document.activeElement.blur(); /* 先让正在输入的数值生效 */ beep("back"); say(""); go(false); }, resume = () => go(true);
+
+/* ---- 主流程 ---- */
+function pickDb() { // 版本号一致就自动对上；否则不猜，免得显示错误的名称
+  const v = cur && cur.m && cur.m.version; db = v === null || v === undefined ? null : Object.values(library).find(x => x.version === v) || null;
+}
+async function openSave(file, bytes) {
+  if (dirty && await ask(T("当前存档的修改还没有导出，要放弃并打开新的存档吗？"), [T("继续编辑"), ""], [T("放弃修改"), "yes"]) !== "yes") return;
+  try {
+    bytes = bytes || new Uint8Array(await file.arrayBuffer()); const doc = await decode(bytes);
+    parseLeaf.ruby = doc.lang === "ruby"; cur = { name: file.name, src: file.src, file, from: found.files.some(f => f === file || f.src && f.src === file.src) ? found.title : "", time: file.lastModified, bytes, doc, base: await decode(bytes), diff: null, m: model(doc) }; $("newer").hidden = true; dirty = false; tab = null; ui = {}; const keep = db; pickDb(); if (!db && keep && cur.m && keep.fresh) db = keep;
+    render(); say(T("已读取：{0}", tr(doc.label)) + (doc.note ? "\n" + tr(doc.note) : "")); await go(true);
+  } catch (e) { say(file.name + (lang === "zh" ? "：" : ": ") + tr(e.message), true); }
+}
+async function openGame(files, title) {
+  say(T("正在读取游戏数据…"));
+  try {
+    const pack = files.find(f => /\.(rgssad|rgss2a|rgss3a)$/i.test(f.name)); let data = {};
+    if (pack) data = await readArchive(pack);
+    for (const f of files) if (DBFILES.test(f.name)) data[f.name.toLowerCase()] = new Uint8Array(await f.arrayBuffer());
+    if (!Object.keys(data).length) throw new Error(T("没有找到 RPG Maker 的数据文件。其他引擎的存档通常自带文字名称，直接拖入存档即可。"));
+    const ini = files.find(f => /^game\.ini$/i.test(f.name)); if (ini) { const b = await ini.arrayBuffer(); let s; try { s = utf8(new Uint8Array(b)); } catch { s = new TextDecoder("shift_jis").decode(b); } const m = /^\s*Title\s*=\s*(.+?)\s*$/im.exec(s); if (m) title = m[1]; }
+    const n = await buildNames(data, title || T("未命名游戏")); library[n.title] = n;
+    let kept = true; try { localStorage.setItem("names", JSON.stringify(library)); } catch { kept = false; }
+    db = n; n.fresh = true; if (cur) render();
+    const c = k => Object.keys(n[k]).length;
+    say(T("已载入「{0}」的名称：物品 {1}、武器 {2}、防具 {3}、技能 {4}、变量 {5}、开关 {6}、地图 {7}、事件 {8}", n.title, ...["items", "weapons", "armors", "skills", "variables", "switches", "maps", "events"].map(c)) + (kept ? "" : "\n" + T("浏览器空间不够，这次没能记住，下次需要重新载入。")));
+    return n.title;
+  } catch (e) { say(T("读取游戏数据失败：{0}", tr(e.message)), true); }
+}
+const SAVE = /^(save|file)\d+\.(rvdata2?|rxdata|rpgsave|rmmzsave)$|-LT\d+\.save$/i;
+function showFound(files, title) { const s = files.filter(f => SAVE.test(f.name)).sort((a, b) => b.lastModified - a.lastModified); if (s.length) { found = { title, files: s }; shelf(true); focusTile(); } }
+async function openFound(f) { try { await openSave(f.src ? from(await f.src.getFile(), f.src) : f); } catch (e) { say(T("读取 {0} 失败：{1}", f.name, e.message), true); } }
+async function take(files, folder) { // 返回游戏标题，读不到时用文件夹名
+  const game = files.filter(f => DBFILES.test(f.name) || /\.(rgssad|rgss2a|rgss3a)$/i.test(f.name));
+  if (folder && !game.length && files.some(f => SAVE.test(f.name))) { showFound(files, folder); say(T("在文件夹里找到了存档，点一张卡带打开。")); if (inSave) await go(false); return folder; }
+  let title = folder; if (folder || game.length) { title = await openGame(files, folder || "") || folder; showFound(files, title || ""); if (folder) return title; }
+  const save = files.find(f => !game.includes(f)); if (save) await openSave(save); return title;
+}
+const from = (file, src) => Object.assign(file, { src }); // 记住从哪里读来的，刷新时重新读取
+const entrySrc = e => ({ getFile: () => new Promise((r, j) => e.file(r, j)) });
+const SKIP = /^(audio|img|images|lib|renpy|graphics|movies|fonts|locales|swiftshader|node_modules)$/i;
+const PLACES = ["", "Data", "save", "saves", "www/data", "www/save", "game/saves"]; // 各引擎放数据和存档的固定位置
+async function readFolder(dir) {
+  const out = [];
+  for (const place of PLACES) { let d = dir; try { for (const n of place.split("/").filter(Boolean)) d = await d.getDirectoryHandle(n); } catch { continue; } await walkHandle(d, out, 0); }
+  if (!out.some(f => SAVE.test(f.name) || DBFILES.test(f.name) || /\.rgss/i.test(f.name))) await walkHandle(dir, out, 4); // 固定位置没有，才逐层找
+  return out;
+}
+async function walkHandle(dir, out, depth) { // 只打开用得到的文件
+  for await (const h of dir.values()) {
+    if (h.kind === "directory") { if (depth && !SKIP.test(h.name)) await walkHandle(h, out, depth - 1); }
+    else if (DBFILES.test(h.name) || SAVE.test(h.name) || /\.(rgssad|rgss2a|rgss3a)$|^game\.ini$/i.test(h.name)) out.push(from(await h.getFile(), h));
+  }
+}
+/* ---- 记住的文件夹（只保存浏览器的读取授权，不保存文件内容） ---- */
+const store = (mode, fn) => new Promise((res, rej) => {
+  const q = indexedDB.open("save-editor", 1); q.onupgradeneeded = () => q.result.createObjectStore("folders", { keyPath: "id", autoIncrement: true }); q.onerror = () => rej(q.error);
+  q.onsuccess = () => { const t = q.result.transaction("folders", mode), r = fn(t.objectStore("folders")); t.oncomplete = () => { q.result.close(); res(r.result); }; t.onerror = t.onabort = () => { q.result.close(); rej(t.error); }; };
+});
+async function remember(dir, title) {
+  try {
+    let rec = null; for (const x of await store("readonly", s => s.getAll())) if (await dir.isSameEntry(x.dir)) rec = x;
+    await store("readwrite", s => s.put({ ...(rec || { name: dir.name }), dir, title, used: Date.now() })); await drawRecent(); return true;
+  } catch { return false; }
+}
+async function drawRecent() {
+  try { folders = (await store("readonly", s => s.getAll())).sort((a, b) => b.used - a.used); } catch { folders = []; }
+  shelf();
+}
+async function openFolder(dir, latest) {
+  try {
+    if (await dir.queryPermission({ mode: "read" }) !== "granted" && await dir.requestPermission({ mode: "read" }) !== "granted") return say(T("没有获得读取「{0}」的许可。", dir.name), true);
+    say(T("正在读取「{0}」…", dir.name)); const out = await readFolder(dir); await remember(dir, await take(out, dir.name));
+    const s = out.filter(f => SAVE.test(f.name)).sort((a, b) => b.lastModified - a.lastModified);
+    if (latest) { if (s.length) await openSave(s[0]); else say(T("「{0}」里没有找到存档。", dir.name), true); }
+  } catch (e) { say(T("读取「{0}」失败：{1}", dir.name, e.name === "NotFoundError" ? T("文件夹已被移动或删除。") : tr(e.message)), true); }
+}
+
+/* ---- 刷新 ---- */
+async function checkNewer() {
+  const c = cur; if (!c || !c.src || document.hidden) return;
+  try { const f = await c.src.getFile(); if (c === cur) $("newer").hidden = f.lastModified === c.time; } catch { } // 游戏正在写入时会短暂读不到，下次再看
+}
+async function refresh() {
+  if (!cur.src) return say(T("这个存档是单独选择的，浏览器不允许重新读取。请先载入游戏文件夹，再从里面打开存档，之后就能刷新。"), true);
+  const old = cur;
+  try {
+    const f = from(await old.src.getFile(), old.src), bytes = new Uint8Array(await f.arrayBuffer());
+    if (bytes.length === old.bytes.length && bytes.every((x, i) => x === old.bytes[i])) { old.time = f.lastModified; $("newer").hidden = true; beep("ok"); return say(T("已经是最新的存档了。")); }
+    let merged = null, had = edited(); const doc = await decode(bytes);
+    if (old.doc.lang !== doc.lang) throw new Error(T("存档格式变了，请重新打开"));
+    const landed = had && (doc.lang === "text" ? doc.root === old.doc.root : !hasEdits(old.doc.root, doc.root)); // 导出的文件已经放回游戏里了
+    if (had && !landed) {
+      if (doc.lang === "text") { if (await ask(T("文本存档无法自动合并。放弃当前修改，载入最新存档吗？"), [T("继续编辑"), ""], [T("放弃修改"), "yes"]) !== "yes") return; }
+      else {
+        const how = dirty ? "merge" : await ask(T("你导出过修改，之后游戏又存了一次档。\n\n如果还没有用导出的文件替换存档，就把修改套用到最新存档上。\n如果已经替换过，就直接载入最新存档。"), [T("套用修改"), "merge"], [T("直接载入"), "load"], [T("取消"), ""]);
+        if (!how) return; if (how === "merge") merged = mergeEdits(old.base.root, old.doc.root, doc.root);
+      }
+    }
+    const base = await decode(bytes); if (cur !== old) return; // 等待选择期间换了存档
+    const keepTab = tab; cur = { ...old, bytes, doc, base, diff: merged && diffOf(base.root, doc.root), m: model(doc), time: f.lastModified }; dirty = edited(); tab = keepTab;
+    $("newer").hidden = true; render(); beep("heal");
+    say([T("已载入最新存档（{0}）。", when(f.lastModified)), landed ? T("里面已经包含你的修改。") : "", merged ? T("你之前的 {0} 处修改已套用到新存档上。", merged.done) : "", merged && merged.lost ? "\n" + T("另有 {0} 处在新存档里找不到对应位置，没有套用。", merged.lost) : ""].join(""), !!(merged && merged.lost));
+  } catch (e) { say(T("刷新失败，当前内容没有变：{0}", e.name === "NotReadableError" || e.name === "NotFoundError" ? T("暂时读不到存档文件，可能游戏正在写入，请稍后再试。") : tr(e.message)), true); }
+}
+async function pickGame() {
+  if (!window.showDirectoryPicker) return $("fGame").click(); // Firefox 等没有这个功能，退回旧方式
+  try { const dir = await showDirectoryPicker({ id: "game", mode: "read" }); await openFolder(dir, false); }
+  catch (e) { if (e.name !== "AbortError") say(T("读取文件夹失败：{0}", e.message), true); }
+}
+async function walkEntry(e, out) {
+  if (e.isFile) { const s = entrySrc(e); return out.push(from(await s.getFile(), s)); }
+  if (SKIP.test(e.name)) return;
+  const rd = e.createReader(); for (;;) { const b = await new Promise((r, j) => rd.readEntries(r, j)); if (!b.length) break; for (const x of b) await walkEntry(x, out); }
+}
+$("fSave").onchange = e => { take([...e.target.files]); e.target.value = ""; };
+$("fGame").onchange = e => { const f = [...e.target.files]; if (f.length) take(f, f[0].webkitRelativePath.split("/")[0]); e.target.value = ""; };
+addEventListener("dragover", e => { e.preventDefault(); document.body.classList.add("over"); });
+addEventListener("dragleave", e => { if (!e.relatedTarget) document.body.classList.remove("over"); });
+addEventListener("drop", async e => {
+  e.preventDefault(); document.body.classList.remove("over"); if ($("ask").open) return;
+  const hs = [...e.dataTransfer.items].filter(i => i.kind === "file").map((i, n) => {
+    // Ren'Py 存档多在 AppData，Chrome 不给这个位置授权，直接读取内容即可（但不能刷新）；其他情况等不到授权也不再干等
+    const f = e.dataTransfer.files[n]; if (!i.getAsFileSystemHandle || f && /-LT\d+\.save$|^persistent$/i.test(f.name)) return null;
+    return Promise.race([i.getAsFileSystemHandle().catch(() => null), new Promise(r => setTimeout(r, 1500, null))]);
+  }); // 必须在事件里同步取得
+  const ent = [...e.dataTransfer.items].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean), plain = [...e.dataTransfer.files], dirs = ent.filter(x => x.isDirectory);
+  const handles = await Promise.all(hs);
+  if (!dirs.length) return take(plain.map((f, i) => { const s = handles[i] || (location.protocol !== "file:" && ent[i] && entrySrc(ent[i])); /* 本地网页里 Chrome 不支持 entry.file() */ return s ? from(f, s) : f; }));
+  const d = handles.find(x => x && x.kind === "directory"); if (d && dirs.length === 1 && ent.length === 1) return openFolder(d, false);
+  try { const out = []; for (const x of ent) await walkEntry(x, out); await take(out, dirs[0].name); } catch { say(T("浏览器不允许读取这个文件夹（AppData 等系统位置受保护）。\nRen'Py 游戏请改拖游戏的安装文件夹，存档一般在里面的 game\\saves；也可以只拖单个 .save 文件。"), true); }
+});
+$("game").onchange = e => { db = library[e.target.value] || null; render(); };
+$("tabs").onkeydown = e => { const n = { Home: 0, End: pages.length - 1 }[e.key]; if (n === undefined) return; e.preventDefault(); show(pages[n][0]); $("tab-" + tab).focus(); };
+$("prev").onclick = () => flip(-1); $("next").onclick = () => flip(1);
+$("reset").onclick = async () => { // 只还原数据，页签和名称来源保持不变
+  if (!edited()) { beep("bad"); return say(T("没有需要还原的修改。")); }
+  if (await ask(T("放弃所有修改，恢复成刚打开时的样子？"), [T("继续编辑"), ""], [T("还原"), "yes"]) !== "yes") return;
+  const old = cur; try { const doc = await decode(old.bytes); cur = { ...old, doc, diff: null, m: model(doc) }; dirty = false; render(); say(T("已还原成刚打开时的样子。")); } catch (e) { say(T("还原失败：{0}", tr(e.message)), true); }
+};
+$("export").onclick = async () => {
+  try {
+    const out = await cur.doc.encode(), again = await decode(out), b = await again.encode();
+    if (again.lang !== cur.doc.lang || (cur.doc.lang === "ruby" && (b.length !== out.length || b.some((x, i) => x !== out[i])))) throw new Error(T("写出校验失败"));
+    const url = URL.createObjectURL(new Blob([out])); el("a", { href: url, download: cur.name }).click(); setTimeout(() => URL.revokeObjectURL(url), 10000);
+    dirty = false; status();
+    say(T("已导出 {0}。先备份原存档，再用它替换。如果文件名多了 (1)，记得改回 {0}。", cur.name) + (cur.doc.note ? "\n" + tr(cur.doc.note) : ""));
+    beep("save"); burst($("export"), GOLD, 26, 90); const w = $("toast"); w.replaceChildren(face(), el("div", {}, el("b", {}, T("导出完成")), cur.name)); w.classList.add("on"); replay(w.firstChild, "cheer", 2600); clearTimeout(w.t); w.t = setTimeout(() => w.classList.remove("on"), 3600);
+  } catch (e) { say(T("导出失败：{0}", tr(e.message)), true); }
+};
+$("refresh").onclick = $("refresh2").onclick = refresh; setInterval(checkNewer, 3000); addEventListener("focus", checkNewer);
+addEventListener("beforeunload", e => { if (dirty) e.preventDefault(); });
+
+/* ---- 按键：方向键找那个方向上最近的控件，Q / E 换页，Esc 回主界面 ---- */
+let typed = ""; // 进入输入框时的内容，按 Esc 可以退回
+$("view").addEventListener("focusin", e => { typed = e.target.value; });
+$("view").addEventListener("change", e => { typed = e.target.value; });
+addEventListener("keydown", e => {
+  if (e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return; const f = document.activeElement, modal = $("ask").open, field = f.matches("select,textarea,input:not([type=checkbox])"), typing = field && f.inputMode !== "numeric";
+  if (inSave && !modal && !typing && /^[qe]$/i.test(e.key)) { e.preventDefault(); return flip(/q/i.test(e.key) ? -1 : 1); }
+  if (e.key === "Escape" && !modal && inSave) { if (f.type === "search" && f.value || f.matches("select")) return; if (field && !f.matches("textarea") && f.value !== typed) { f.value = typed; flag(f); return; } return home(); }
+  const d = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key]; if (!d || e.shiftKey || f.matches("select,textarea") || field && d[0]) return; e.preventDefault();
+  if (d[0] && f.getAttribute("role") === "tab") return flip(d[0]);
+  const next = near(f, d, [...(modal ? $("ask") : document).querySelectorAll("button,input,summary,select,textarea")]); if (next) { next.focus(); next.scrollIntoView({ block: "nearest", inline: "nearest" }); if (!next.matches(".tile")) beep("move"); }
+});
+function near(f, [dx, dy], all) { // 主方向的距离，加两倍的侧向偏移，取最小
+  const a = f === document.body ? { left: 0, right: 0, top: 0, bottom: 0 } : f.getBoundingClientRect(); let best, min = Infinity;
+  for (const e of all) { if (e === f || e.disabled || e.tabIndex < 0 || !e.checkVisibility()) continue; const b = e.getBoundingClientRect(), gap = dx ? dx > 0 ? b.left - a.right : a.left - b.right : dy > 0 ? b.top - a.bottom : a.top - b.bottom; if (gap < -4) continue; const side = dx ? Math.max(0, b.top - a.bottom, a.top - b.bottom) : Math.max(0, b.left - a.right, a.left - b.right), off = dx ? Math.abs(b.top - a.top) : Math.abs(b.left - a.left), s = Math.max(0, gap) + side * 2 + off * .1; if (s < min) { min = s; best = e; } } return best;
+}
+
+/* ---- 背景：三层像素波浪 ---- */
+let level = .3, now = .3, tick = 0, tone;
+function paint() {
+  const css = getComputedStyle(R); tone = ["--w1", "--w2", "--w3"].map(k => css.getPropertyValue(k)); wave();
+}
+function wave() {
+  const c = $("wave"), cell = 2 * parseFloat(R.style.fontSize) / 10, W = Math.ceil(innerWidth / cell), H = Math.ceil(innerHeight / cell), x = c.getContext("2d"); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; c.style.width = W * cell + "px"; c.style.height = H * cell + "px"; } x.clearRect(0, 0, W, H);
+  tone.forEach((col, i) => { x.fillStyle = col; const base = H * now * (1 - i * .27); for (let q = 0; q < W; q++) { const y = Math.round(H - base + 9 * Math.sin(q * .021 + tick * (.028 + i * .011) + i * 2) + 4 * Math.sin(q * .047 - tick * .02 + i)); x.fillRect(q, y, 1, H - y); if (q & 1) x.fillRect(q, y - 2, 1, 1); if (q % 4 === 0) x.fillRect(q, y - 4, 1, 1); } });
+}
+if (!calm) setInterval(() => { if (document.hidden) return; tick++; now += (level - now) * .3; if (Math.abs(level - now) > .01 || tick % 2) wave(); }, 40);
+const layout = () => { const d = devicePixelRatio || 1; const k = Math.max(1, Math.round(20 * d / 12)); R.style.fontSize = 10 * k / d + "px"; R.style.setProperty("--ic", Math.max(1, Math.round(k / 2)) / d + "px"); if (tone) wave(); }; // 每个美术像素都是整数个屏幕像素，才不会糊
+const clock = () => { $("clock").textContent = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); };
+
+const saved = keep("theme"); R.classList.toggle("dark", saved ? saved === "dark" : matchMedia("(prefers-color-scheme:dark)").matches);
+$("me").append(img("face0")); layout(); paint(); words(); clock(); setInterval(clock, 5000); addEventListener("resize", layout); say(T("存档只在这台电脑上处理，不会上传。")); drawRecent().then(focusTile);
+</script>
+</body>
+</html>
