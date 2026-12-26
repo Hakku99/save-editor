@@ -51,6 +51,7 @@ a{color:inherit;text-decoration:none}
 .cart::before{content:"";height:1.6rem;margin:.5rem 1.6rem .6rem;background:repeating-linear-gradient(90deg,#0004 0 .2rem,#fff2 0 .35rem,#0000 0 .6rem)}
 .lab{flex:1;background:#fdfdf8;color:#23263a;padding:.6rem .7rem .5rem;display:flex;flex-direction:column;overflow:hidden}.lab b{font:1.6rem/1.15 px16,"Microsoft YaHei",sans-serif}.lab .num{margin-top:auto;font-size:3.6rem;line-height:.8;color:var(--c)}
 .lab .glyph{margin-top:auto;width:3.2rem;height:3.2rem;color:var(--c)}.lab b{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;flex:none}.cart small{font-size:1.2rem;line-height:1.2;margin-top:.5rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tile.go .cart{transform:translateY(2.4rem)}
+.cart.lost .lab{background:#c9cad0}
 .cart.add{background:var(--win);color:var(--dim);border:.2rem dashed var(--line);align-items:center;justify-content:center;gap:1rem;padding:0;text-align:center}.cart.add::before{content:none}.cart.add .num{font-size:4.8rem;line-height:1}
 .dock{display:flex;flex-wrap:wrap;justify-content:center;gap:1rem .6rem;margin:.6rem auto auto;padding:0 max(0px,78rem - min(100vw - 4rem,1120px)) 1.6rem 0;/* 右边给小助手让位 */position:relative;width:100%}
 .dock>:not(#hero){display:grid;justify-items:center;gap:.4rem;min-width:6.4rem}.dock .cut{--n:.4rem;background:var(--win);color:var(--blue);padding:1rem;box-shadow:inset 0 0 0 .2rem var(--line)}.dock>:not(#hero):hover .cut,.dock>:not(#hero):focus .cut{background:var(--blue);color:var(--on);box-shadow:none}
@@ -749,11 +750,11 @@ const EN = {
   // 打开、刷新、导出
   "未载入（只显示编号）": "None (IDs only)", "这个存档原样写回后和原文件不完全相同，修改有风险，请务必保留原文件。": "Writing this save back unchanged doesn't give exactly the same file, so editing it is risky. Keep the original.", "还没有这个游戏的名称数据，现在只能显示编号。把游戏文件夹拖进来，就会显示物品、变量等的游戏内名称。": "There are no names for this game yet, so only IDs are shown. Drop the game folder here to see the in-game names.", "当前存档的修改还没有导出，要放弃并打开新的存档吗？": "Your edits to this save haven't been exported. Discard them and open the new save?", "已读取：{0}": "Loaded: {0}", "正在读取游戏数据…": "Reading the game data…", "没有找到 RPG Maker 的数据文件。其他引擎的存档通常自带文字名称，直接拖入存档即可。": "No RPG Maker data files were found. Saves from other engines usually contain their own names, so just drop the save.", "未命名游戏": "Untitled game",
   "已载入「{0}」的名称：物品 {1}、武器 {2}、防具 {3}、技能 {4}、变量 {5}、开关 {6}、地图 {7}、事件 {8}": "Loaded names for {0}: {1} items, {2} weapons, {3} armor, {4} skills, {5} variables, {6} switches, {7} maps, {8} events", "浏览器空间不够，这次没能记住，下次需要重新载入。": "The browser is out of space, so the names weren't remembered. You'll need to load them again next time.", "读取游戏数据失败：{0}": "Couldn't read the game data: {0}", "读取 {0} 失败：{1}": "Couldn't read {0}: {1}", "在文件夹里找到了存档，点一张卡带打开。": "Found saves in the folder. Pick a cartridge to open one.",
-  "没有获得读取「{0}」的许可。": "No permission to read {0}.", "正在读取「{0}」…": "Reading {0}…", "「{0}」里没有找到存档。": "No saves were found in {0}.", "读取「{0}」失败：{1}": "Couldn't read {0}: {1}", "文件夹已被移动或删除。": "the folder was moved or deleted.", "读取文件夹失败：{0}": "Couldn't read the folder: {0}",
+  "读不到": "Can't read", "读不到这个文件夹。如果它在外接硬盘上，请接好后再试。": "This folder can't be read. If it's on an external drive, reconnect the drive and try again.", "没有获得读取「{0}」的许可。": "No permission to read {0}.", "正在读取「{0}」…": "Reading {0}…", "「{0}」里没有找到存档。": "No saves were found in {0}.", "读取「{0}」失败：{1}": "Couldn't read {0}: {1}", "读不到文件夹或存档，可能已被移动或删除。如果它在外接硬盘上，请接好后再试。": "the folder or save can't be read. It may have been moved or deleted. If it's on an external drive, reconnect the drive and try again.", "读取文件夹失败：{0}": "Couldn't read the folder: {0}",
   "浏览器不允许读取这个文件夹（AppData 等系统位置受保护）。\nRen'Py 游戏请改拖游戏的安装文件夹，存档一般在里面的 game\\saves；也可以只拖单个 .save 文件。": "The browser won't let this folder be read (system locations such as AppData are protected).\nFor a Ren'Py game, drop its install folder instead. Saves are usually in game\\saves inside it. You can also drop a single .save file.",
   "这个存档是单独选择的，浏览器不允许重新读取。请先载入游戏文件夹，再从里面打开存档，之后就能刷新。": "You chose this save on its own, so the browser can't read it again. Load the game folder and open the save from there, and reloading will work.", "已经是最新的存档了。": "This is already the newest save.", "存档格式变了，请重新打开": "the save's format has changed, so open it again", "文本存档无法自动合并。放弃当前修改，载入最新存档吗？": "Edits to text saves can't be merged. Discard them and load the newest save?",
   "你导出过修改，之后游戏又存了一次档。\n\n如果还没有用导出的文件替换存档，就把修改套用到最新存档上。\n如果已经替换过，就直接载入最新存档。": "You exported your edits, and the game has saved again since.\n\nIf you haven't replaced the save with the exported file yet, apply your edits to the newest save.\nIf you have, load the newest save as is.",
-  "已载入最新存档（{0}）。": "Loaded the newest save ({0}). ", "里面已经包含你的修改。": "It already contains your edits. ", "你之前的 {0} 处修改已套用到新存档上。": "Edits applied to it: {0}.", "另有 {0} 处在新存档里找不到对应位置，没有套用。": "Edits with no matching place in the new save, not applied: {0}.", "刷新失败，当前内容没有变：{0}": "Reloading failed and nothing was changed: {0}", "暂时读不到存档文件，可能游戏正在写入，请稍后再试。": "the save can't be read right now. The game may be writing it, so try again shortly.",
+  "已载入最新存档（{0}）。": "Loaded the newest save ({0}). ", "里面已经包含你的修改。": "It already contains your edits. ", "你之前的 {0} 处修改已套用到新存档上。": "Edits applied to it: {0}.", "另有 {0} 处在新存档里找不到对应位置，没有套用。": "Edits with no matching place in the new save, not applied: {0}.", "刷新失败，当前内容没有变：{0}": "Reloading failed and nothing was changed: {0}", "暂时读不到存档文件。可能游戏正在写入，请稍后再试；如果它在外接硬盘上，请先接好。": "the save can't be read right now. The game may be writing it, so try again shortly. If it's on an external drive, reconnect the drive first.",
   "没有需要还原的修改。": "There is nothing to reset.", "放弃所有修改，恢复成刚打开时的样子？": "Discard all edits and go back to the save as you opened it?", "已还原成刚打开时的样子。": "The save is back to how you opened it.", "还原失败：{0}": "Reset failed: {0}", "写出校验失败": "the written file didn't pass its check", "导出完成": "Export complete", "已导出 {0}。先备份原存档，再用它替换。如果文件名多了 (1)，记得改回 {0}。": "Exported {0}. Back up the original, then replace it. If the file name gained a (1), rename it to {0}.", "导出失败：{0}": "Export failed: {0}",
   // 解析核心给出的格式名称和错误
   "Ren'Py 存档": "Ren'Py save", "Ren'Py 存档（{0}）": "Ren'Py save ({0})", "Python 数据（Ren'Py persistent 等）": "Python data (Ren'Py persistent and similar)", "GZip 压缩": "GZip compressed", "Zlib 压缩": "Zlib compressed", "LZString 压缩": "LZString compressed", "（二进制）": "(binary)", "（二进制 {0}）": "(binary {0})", "（非 UTF-8 文字）": "(text that isn't UTF-8)", "SQLite 数据库": "SQLite database", "虚幻引擎（GVAS）": "Unreal Engine (GVAS)", "Unity 资源包": "Unity asset bundle", "Godot 二进制资源": "Godot binary resource", "Godot 加密存档": "Godot encrypted save", ".NET BinaryFormatter（旧版 Unity）": ".NET BinaryFormatter (older Unity)",
@@ -799,11 +800,29 @@ const toRects = (rows, top) => { // 每行连续的格子合成一条，再把�
 };
 const swap = (name, buf) => { const f = new FontFace(name, buf), v = swap[name] = (swap[name] || 0) + 1; return f.load().then(() => { if (swap[name] !== v) return; /* 已经有更新的一版 */ for (const x of document.fonts) if (x.family === name) document.fonts.delete(x); document.fonts.add(f); }); };
 const faces = { px12: { S: 12, A: 10, font: '12px SimSun,"MS Gothic","Microsoft YaHei",sans-serif', cut: 110, latin: '11px Tahoma,Verdana,sans-serif', got: new Map() }, px16: { S: 16, A: 14, font: 'bold 16px "Microsoft YaHei","PingFang SC",sans-serif', cut: 120, got: new Map() } };
+/* 只有 Windows 的字体专门为 12 像素做过调整。手机等系统的字又细又没对齐格子，直接画会缺笔画：
+   先放大 8 倍画，再挪到笔画最贴合格子的位置缩回来，按这个字自己的笔画深浅决定哪些格子要涂 */
+const thin = !/Win/.test(navigator.platform), Z = 8, big = new OffscreenCanvas(20 * Z, 20 * Z).getContext("2d", { willReadFrequently: true });
+function fit(ch, font) { // 只给 px12 用：20×20 格，左边留 2 格，基线在第 12 格
+  const C = 20, W = C * Z, R1 = W + 1, sum = new Uint32Array(R1 * R1); big.font = font.replace(/^\d+/, n => n * Z); big.clearRect(0, 0, W, W); big.fillText(ch, 2 * Z, 12 * Z);
+  const d = big.getImageData(0, 0, W, W).data; for (let y = 0, i = 3; y < W; y++) for (let x = 0, s = 0; x < W; x++, i += 4) sum[(y + 1) * R1 + x + 1] = sum[y * R1 + x + 1] + (s += d[i]); // 累加表：任意一格的深浅只要四次查表
+  let best = -1, cells; const cl = v => Math.max(0, Math.min(W, v));
+  for (let oy = -4; oy < 4; oy += 2) for (let ox = -4; ox < 4; ox += 2) {
+    const a = []; let score = -Math.abs(ox) - Math.abs(oy);
+    for (let r = 0; r < C; r++) { const t = cl(r * Z + oy) * R1, b = cl(r * Z + Z + oy) * R1; for (let q = 0; q < C; q++) { const x0 = cl(q * Z + ox), x1 = cl(q * Z + Z + ox), v = (sum[b + x1] - sum[t + x1] - sum[b + x0] + sum[t + x0]) / Z / Z; a.push(v); score += v * v; } }
+    if (score > best) { best = score; cells = a; }
+  }
+  const ink = cells.filter(v => v > 8).sort((a, b) => b - a), cut = ink.length ? ink[Math.floor(ink.length * .1)] / 2 : 255;
+  return { w: big.measureText(ch).width / Z, rows: Array.from({ length: C }, (_, r) => cells.slice(r * C, r * C + C).map(v => v > cut)) };
+}
 function need(name, text) { // 出现新字时才补做
   const f = faces[name], fresh = [...new Set(text)].filter(c => c >= " " && !f.got.has(c)); if (!fresh.length) return;
-  const C = f.S + 8, c = new OffscreenCanvas(C * fresh.length > 16000 ? 16000 - 16000 % C : C * fresh.length, C * Math.ceil(fresh.length / Math.floor(16000 / C))), x = c.getContext("2d", { willReadFrequently: true }), per = c.width / C; const pen = ch => { x.font = !f.latin || ch >= "\u0250" ? f.font : "()[]{}".includes(ch) ? f.latin.replace(11, 12) : f.latin; /* 11 号的括号会糊成花括号 */ };
+  const face = ch => !f.latin || ch >= "\u0250" ? f.font : "()[]{}".includes(ch) ? f.latin.replace(11, 12) : f.latin; /* 11 号的括号会糊成花括号 */
+  const put = (ch, w, rows) => f.got.set(ch, { cp: ch.codePointAt(0), adv: Math.max(ch === ' ' ? 4 : 1, Math.round(w)), rects: toRects(rows, f.S).map(([a, b, w, h]) => [a - 2, b, w, h]) });
+  if (thin && name === "px12") { for (const ch of fresh) { const { w, rows } = fit(ch, face(ch)); put(ch, w, rows); } return swap(name, ttf([...f.got.values()], f.S, f.A)); }
+  const C = f.S + 8, c = new OffscreenCanvas(C * fresh.length > 16000 ? 16000 - 16000 % C : C * fresh.length, C * Math.ceil(fresh.length / Math.floor(16000 / C))), x = c.getContext("2d", { willReadFrequently: true }), per = c.width / C; const pen = ch => { x.font = face(ch); };
   fresh.forEach((ch, i) => { pen(ch); x.fillText(ch, i % per * C + 2, Math.floor(i / per) * C + f.S); }); const d = x.getImageData(0, 0, c.width, c.height).data;
-  fresh.forEach((ch, i) => { pen(ch); const ox = i % per * C, oy = Math.floor(i / per) * C, rows = []; for (let r = 0; r < C; r++) { rows.push([]); for (let q = 0; q < C; q++) rows[r].push(d[((oy + r) * c.width + ox + q) * 4 + 3] > f.cut); } f.got.set(ch, { cp: ch.codePointAt(0), adv: Math.max(ch === ' ' ? 4 : 1, Math.round(x.measureText(ch).width)), rects: toRects(rows, f.S).map(([a, b, w, h]) => [a - 2, b, w, h]) }); });
+  fresh.forEach((ch, i) => { pen(ch); const ox = i % per * C, oy = Math.floor(i / per) * C, rows = []; for (let r = 0; r < C; r++) { rows.push([]); for (let q = 0; q < C; q++) rows[r].push(d[((oy + r) * c.width + ox + q) * 4 + 3] > f.cut); } put(ch, x.measureText(ch).width, rows); });
   return swap(name, ttf([...f.got.values()], f.S, f.A));
 }
 /* 自己画的数字：竖笔两格宽，像伤害数字一样厚实 */
@@ -1162,11 +1181,17 @@ const flip = d => { const i = pages.findIndex(p => p[0] === tab), had = $("tabs"
 /* ---- 主界面：每份存档、每个记住的文件夹是一张卡带 ---- */
 const ENGINE = { rvdata2: ["RPG Maker VX Ace", "#2f6fd0"], rvdata: ["RPG Maker VX", "#2a5bb0"], rxdata: ["RPG Maker XP", "#8a5a12"], rpgsave: ["RPG Maker MV", "#127a6b"], rmmzsave: ["RPG Maker MZ", "#127a6b"], save: ["Ren'Py", "#b8327a"] };
 let at = 0, tiles = [], found = { title: "", files: [] }, folders = [], inSave = false;
+const lost = new Set(), groupOf = f => [found, cur && cur.set].find(g => g && g.files.some(x => x === f || x.src && x.src === f.src)) || null; // lost：上次没读到的文件夹，读到了就去掉
+function mark(key, bad) { // key：记住的文件夹用编号，没记住的用那组存档本身
+  if (!key || lost.has(key) === bad) return; if (bad) lost.add(key); else lost.delete(key);
+  const a = document.activeElement, had = $("shelf").contains(a) || $("acts").contains(a); shelf(); if (had) focusTile();
+}
+const markFile = (f, bad) => { const g = groupOf(f); if (g && !inSave) mark(g.id || g, bad); }; // 存档页里换存档失败，可能只是少了那一份，不算文件夹读不到
 const sameFile = f => !!cur && (f === cur.file || !!f.src && f.src === cur.src);
 const titleOf = c => db && c.m ? db.title : c.from || c.name;
 const when = (ms, o = { dateStyle: "medium", timeStyle: "short" }) => new Date(ms).toLocaleString(R.lang, o);
 function tileOf(f, title) { const [engine, color] = ENGINE[f.name.split(".").pop().toLowerCase()] || [f.doc ? tr(f.doc.label) : "", "#5a5f80"], n = /(auto|quick)?-?\d+(-\d+)?/i.exec(f.name.replace(/\.\w+$/, "").replace(/-LT\d+$/, "")); return { title: title || (f.doc ? titleOf(f) : f.name), no: n ? n[0].replace(/^\D+/, "") : "", engine, color, small: f.name }; }
-function cart(t, mini) { const c = el("span", { className: "cart" + (mini ? " mini" : "") }, el("span", { className: "lab" }, mini ? null : el("b", {}, t.title), t.no ? el("span", { className: "num" }, t.no) : glyph(t.glyph || "open")), mini ? null : el("small", {}, t.small)); c.style.setProperty("--c", t.color); return c; }
+function cart(t, mini) { const c = el("span", { className: "cart" + (mini ? " mini" : "") + (t.lost ? " lost" : "") }, el("span", { className: "lab" }, mini ? null : el("b", {}, t.title), t.no ? el("span", { className: "num" }, t.no) : glyph(t.glyph || "open")), mini ? null : el("small", {}, t.small)); c.style.setProperty("--c", t.color); return c; }
 function pick(i, quiet) {
   if (i !== at && !quiet) beep("move"); at = i; [...$("shelf").children].forEach((b, n) => b.classList.toggle("on", n === i)); const t = tiles[i];
   $("gname").textContent = t.title; $("ginfo").replaceChildren(...t.info.filter(Boolean).map(x => el("span", {}, x)), t.open === resume && state() ? el("span", { className: dirty ? "unsaved" : "" }, state()) : "");
@@ -1176,10 +1201,11 @@ function shelf(to) { // to：要选中的游戏（或单独打开的存档）
   if (cur && cur.set && cur.set !== found && (found.id ? cur.set.id === found.id : !cur.set.id && cur.set.title === found.title)) { cur.set = found; slots(); } // 同一个游戏重新读取过，换成新的列表
   const mine = cur && { ...tileOf(cur), key: cur.set || cur, open: resume, info: [cur.name, tr(cur.doc.label), when(cur.time), cur.m && cur.m.actors.length ? T("{0} 名角色", cur.m.actors.length) : ""] };
   const game = g => cur && g === cur.set ? { ...mine, title: g.title || mine.title } : { ...tileOf(g.files[0], g.title), no: "", glyph: "folder", key: g, small: T("{0} 个存档", g.files.length), info: [T("{0} 个存档", g.files.length), tileOf(g.files[0]).engine, when(g.files[0].lastModified)], open: () => openFound(g.files[0]) };
+  const gone = (t, key) => !lost.has(key) ? t : { ...t, info: [...t.info, T("读不到这个文件夹。如果它在外接硬盘上，请接好后再试。")], ...(t.open === resume ? {} : { lost: true, color: "#6c6e76", small: T("读不到") }) }; // 正打开着的存档还在内存里，卡带不变灰
   const loaded = [cur && cur.set, found].filter((g, i, a) => g && g.files.length && a.indexOf(g) === i);
-  tiles = [...(mine && !cur.set ? [mine] : []), ...loaded.filter(g => !folders.some(x => x.id === g.id)).map(game),
-    ...folders.map(x => { const g = loaded.find(g => g.id === x.id), t = g && game(g), on = t && t.open === resume, newest = () => openFolder(x.dir, true);
-      return { title: x.title || x.name, glyph: "folder", color: "#454a6b", small: T("最新存档"), info: [T("记住的文件夹"), x.name, T("上次打开：{0}", when(x.used))], ...t, open: on ? resume : newest, acts: [...(on ? [[T("载入最新存档"), newest]] : []), [T("忘记这个文件夹"), async () => { await store("readwrite", s => s.delete(x.id)); await drawRecent(); focusTile(); }]] }; }),
+  tiles = [...(mine && !cur.set ? [mine] : []), ...loaded.filter(g => !folders.some(x => x.id === g.id)).map(g => gone(game(g), g)),
+    ...folders.map(x => { const g = loaded.find(g => g.id === x.id), t = g && game(g), on = t && t.open === resume, newest = () => openFolder(x.dir, true, x.id);
+      return gone({ title: x.title || x.name, glyph: "folder", color: "#454a6b", small: T("最新存档"), info: [T("记住的文件夹"), x.name, T("上次打开：{0}", when(x.used))], ...t, open: on ? resume : newest, acts: [...(on ? [[T("载入最新存档"), newest]] : []), [T("忘记这个文件夹"), async () => { await store("readwrite", s => s.delete(x.id)); await drawRecent(); focusTile(); }]] }, x.id); }),
     { title: T("打开存档"), info: [T("点这里选择存档文件，或直接把它拖进来。")], open: () => $("fSave").click(), add: true }];
   if (to) at = Math.max(0, tiles.findIndex(t => t.key === to));
   const more = tiles.length > 1 ? T("打开其他存档") : T("打开存档"); at = Math.min(at, tiles.length - 1); $("shelf").setAttribute("aria-label", T("存档"));
@@ -1227,16 +1253,18 @@ const go = to => busy = busy.then(async () => { // 波浪涨满屏幕，换好�
 const home = () => { if (!inSave) return; if (document.activeElement) document.activeElement.blur(); /* 先让正在输入的数值生效 */ beep("back"); hello(); go(false); }, resume = () => go(true);
 
 /* ---- 主流程 ---- */
+const unread = e => e.name === "NotFoundError" || e.name === "NotReadableError"; // 文件被移走、硬盘拔出，或正被占用
+const why = e => unread(e) ? T("读不到文件夹或存档，可能已被移动或删除。如果它在外接硬盘上，请接好后再试。") : tr(e.message);
 function pickDb() { // 版本号一致就自动对上；否则不猜，免得显示错误的名称
   const v = cur && cur.m && cur.m.version; db = v === null || v === undefined ? null : Object.values(library).find(x => x.version === v) || null;
 }
 async function openSave(file, bytes) {
   if (dirty && await ask(T("当前存档的修改还没有导出，要放弃并打开新的存档吗？"), [T("继续编辑"), ""], [T("放弃修改"), "yes"]) !== "yes") return;
   try {
-    bytes = bytes || new Uint8Array(await file.arrayBuffer()); const doc = await decode(bytes), set = [found, cur && cur.set].find(g => g && g.files.some(f => f === file || f.src && f.src === file.src)) || null, more = !inSave && set && set.files.length > 1;
-    parseLeaf.ruby = doc.lang === "ruby"; cur = { name: file.name, src: file.src, file, set, from: set ? set.title : "", time: file.lastModified, bytes, doc, base: await decode(bytes), diff: null, m: model(doc) }; $("newer").hidden = true; dirty = false; tab = null; ui = {}; const keep = db; pickDb(); if (!db && keep && cur.m && keep.fresh) db = keep;
+    bytes = bytes || new Uint8Array(await file.arrayBuffer()); const doc = await decode(bytes), set = groupOf(file), more = !inSave && set && set.files.length > 1;
+    markFile(file, false); parseLeaf.ruby = doc.lang === "ruby"; cur = { name: file.name, src: file.src, file, set, from: set ? set.title : "", time: file.lastModified, bytes, doc, base: await decode(bytes), diff: null, m: model(doc) }; $("newer").hidden = true; dirty = false; tab = null; ui = {}; const keep = db; pickDb(); if (!db && keep && cur.m && keep.fresh) db = keep;
     render(); say(T("已读取：{0}", tr(doc.label)) + (more ? "\n" + T("想改别的存档，在上方「存档文件」里选。") : "") + (doc.note ? "\n" + tr(doc.note) : "")); await go(true);
-  } catch (e) { say(file.name + (lang === "zh" ? "：" : ": ") + tr(e.message), true); }
+  } catch (e) { say(file.name + (lang === "zh" ? "：" : ": ") + why(e), true); if (unread(e)) markFile(file, true); }
 }
 async function openGame(files, title) {
   say(T("正在读取游戏数据…"));
@@ -1252,11 +1280,11 @@ async function openGame(files, title) {
     const c = k => Object.keys(n[k]).length;
     say(T("已载入「{0}」的名称：物品 {1}、武器 {2}、防具 {3}、技能 {4}、变量 {5}、开关 {6}、地图 {7}、事件 {8}", n.title, ...["items", "weapons", "armors", "skills", "variables", "switches", "maps", "events"].map(c)) + (kept ? "" : "\n" + T("浏览器空间不够，这次没能记住，下次需要重新载入。")));
     return n.title;
-  } catch (e) { say(T("读取游戏数据失败：{0}", tr(e.message)), true); }
+  } catch (e) { say(T("读取游戏数据失败：{0}", why(e)), true); }
 }
 const SAVE = /^(save|file)\d+\.(rvdata2?|rxdata|rpgsave|rmmzsave)$|-LT\d+\.save$/i;
 function showFound(files, title) { const s = files.filter(f => SAVE.test(f.name)).sort((a, b) => b.lastModified - a.lastModified); if (s.length) { found = { title, files: s }; shelf(found); focusTile(); } }
-async function openFound(f) { try { await openSave(f.src ? from(await f.src.getFile(), f.src) : f); } catch (e) { say(T("读取 {0} 失败：{1}", f.name, e.message), true); } }
+async function openFound(f) { try { await openSave(f.src ? from(await f.src.getFile(), f.src) : f); } catch (e) { say(T("读取 {0} 失败：{1}", f.name, why(e)), true); if (unread(e)) markFile(f, true); } }
 async function take(files, folder) { // 返回游戏标题，读不到时用文件夹名
   const game = files.filter(f => DBFILES.test(f.name) || /\.(rgssad|rgss2a|rgss3a)$/i.test(f.name));
   if (folder && !game.length && files.some(f => SAVE.test(f.name))) { showFound(files, folder); say(T("在文件夹里找到了存档，点一张卡带打开。")); if (inSave) await go(false); return folder; }
@@ -1287,20 +1315,20 @@ const store = (mode, fn) => new Promise((res, rej) => {
 async function remember(dir, title, group) { // group：这次从文件夹里读到的存档
   try {
     let rec = null; for (const x of await store("readonly", s => s.getAll())) if (await dir.isSameEntry(x.dir)) rec = x;
-    await store("readwrite", s => s.put({ ...(rec || { name: dir.name }), dir, title, used: Date.now() })).then(id => { if (group) group.id = id; }); await drawRecent(); if (group) shelf(group);
+    await store("readwrite", s => s.put({ ...(rec || { name: dir.name }), dir, title, used: Date.now() })).then(id => { if (group) group.id = id; lost.delete(id); }); await drawRecent(); if (group) shelf(group);
   } catch { }
 }
 async function drawRecent() {
   try { folders = (await store("readonly", s => s.getAll())).sort((a, b) => b.used - a.used); } catch { folders = []; }
   shelf();
 }
-async function openFolder(dir, latest) {
+async function openFolder(dir, latest, id) { // id：从记住的文件夹卡带打开时才有
   try {
     if (await dir.queryPermission({ mode: "read" }) !== "granted" && await dir.requestPermission({ mode: "read" }) !== "granted") return say(T("没有获得读取「{0}」的许可。", dir.name), true);
     say(T("正在读取「{0}」…", dir.name)); const out = await readFolder(dir), old = found, title = await take(out, dir.name); await remember(dir, title, found !== old && found);
     const s = out.filter(f => SAVE.test(f.name)).sort((a, b) => b.lastModified - a.lastModified);
     if (latest) { if (s.length) await openSave(s[0]); else say(T("「{0}」里没有找到存档。", dir.name), true); }
-  } catch (e) { say(T("读取「{0}」失败：{1}", dir.name, e.name === "NotFoundError" ? T("文件夹已被移动或删除。") : tr(e.message)), true); }
+  } catch (e) { say(T("读取「{0}」失败：{1}", dir.name, why(e)), true); if (unread(e)) mark(id, true); }
 }
 
 /* ---- 刷新 ---- */
@@ -1328,7 +1356,7 @@ async function refresh() {
     const keepTab = tab; cur = { ...old, bytes, doc, base, diff: merged && diffOf(base.root, doc.root), m: model(doc), time: f.lastModified }; dirty = edited(); tab = keepTab;
     $("newer").hidden = true; render(); beep("heal");
     say([T("已载入最新存档（{0}）。", when(f.lastModified)), landed ? T("里面已经包含你的修改。") : "", merged ? T("你之前的 {0} 处修改已套用到新存档上。", merged.done) : "", merged && merged.lost ? "\n" + T("另有 {0} 处在新存档里找不到对应位置，没有套用。", merged.lost) : ""].join(""), !!(merged && merged.lost));
-  } catch (e) { say(T("刷新失败，当前内容没有变：{0}", e.name === "NotReadableError" || e.name === "NotFoundError" ? T("暂时读不到存档文件，可能游戏正在写入，请稍后再试。") : tr(e.message)), true); }
+  } catch (e) { say(T("刷新失败，当前内容没有变：{0}", unread(e) ? T("暂时读不到存档文件。可能游戏正在写入，请稍后再试；如果它在外接硬盘上，请先接好。") : tr(e.message)), true); }
 }
 async function pickGame() {
   if (!window.showDirectoryPicker) return $("fGame").click(); // Firefox 等没有这个功能，退回旧方式
