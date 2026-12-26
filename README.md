@@ -2,13 +2,15 @@
 
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-ff5e5b?logo=ko-fi&logoColor=white)](https://ko-fi.com/hakku99)
 
+**[在线使用 · Open the web version](https://save-editor-orcin.vercel.app)**
+
 [中文](#中文) | [English](#english)
 
 ![主界面 / Home screen](screenshot.png)
 
 ## 中文
 
-一个离线的单机游戏存档修改器。整个工具就是一个 `index.html`，用浏览器打开就能用，不需要安装。存档只在你的电脑上处理，不会上传。
+一个离线的单机游戏存档修改器。整个工具就是一个 `index.html`，在线打开或下载后打开都能用，不需要安装。存档只在你的电脑上处理，不会上传。
 
 ### 支持的存档
 
@@ -18,7 +20,7 @@
 
 ### 使用方法
 
-1. 下载 [`index.html`](index.html)，用 Chrome 或 Edge 打开。界面语言跟随浏览器，也可以在主界面切换。
+1. 用 Chrome 或 Edge 打开[在线版](https://save-editor-orcin.vercel.app)，或下载 [`index.html`](index.html) 离线使用。界面语言跟随浏览器，也可以在主界面切换。
 2. **先备份原存档。**
 3. 把存档拖进页面，格式会自动识别。
 4. 想看到物品、变量等的游戏内名称，把游戏文件夹（或 `Game.rgss3a`）也拖进来。Chrome 和 Edge 会记住这个文件夹，下次在主界面点它的卡带，就能直接打开最新存档。
@@ -47,7 +49,7 @@
 
 ## English
 
-An offline save editor for single-player games. The whole tool is one `index.html` that you open in a browser, with nothing to install. Saves are processed on your computer and never uploaded.
+An offline save editor for single-player games. The whole tool is one `index.html`. Use it online or download it, with nothing to install. Saves are processed on your computer and never uploaded.
 
 ### Supported saves
 
@@ -57,7 +59,7 @@ An offline save editor for single-player games. The whole tool is one `index.htm
 
 ### How to use
 
-1. Download [`index.html`](index.html) and open it in Chrome or Edge. It follows your browser's language; a button on the home screen switches between Chinese and English.
+1. Open the [web version](https://save-editor-orcin.vercel.app) in Chrome or Edge, or download [`index.html`](index.html) to use it offline. It follows your browser's language; a button on the home screen switches between Chinese and English.
 2. **Back up your original save.**
 3. Drop the save onto the page. Its format is detected for you.
 4. To see the in-game names of items and variables, drop the game folder (or `Game.rgss3a`) too. Chrome and Edge remember the folder, so next time its cartridge on the home screen opens the newest save directly.
