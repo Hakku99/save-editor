@@ -35,6 +35,17 @@ const C = mod.exports, eq = (a, b) => assert(Buffer.from(a).equals(Buffer.from(b
     console.log("lz-string 交叉验证通过");
   } catch (e) { if (e.code !== "MODULE_NOT_FOUND") throw e; console.log("跳过 lz-string 交叉验证（未安装）"); }
 
+  { // 存档头里的副本：原本一样的跟着内容改，原本就不一样的不动
+    const node = (t, v) => Object.assign(new C.RNode(t), { v }), hash = o => node("{", Object.entries(o).map(([k, v]) => [new C.RSym(k), v]));
+    const party = gold => Object.assign(new C.RNode("o"), { cls: new C.RSym("Game_Party"), iv: [[new C.RSym("@gold"), gold]] });
+    const raw = C.rubyDump([hash({ party: party(5), old: party(1) }), hash({ party: party(5), old: party(2) })]);
+    const d = await C.decode(raw); eq(await d.encode(), raw);
+    C.set(d.root[1].v[0][1], "gold", 999); C.set(d.root[1].v[1][1], "gold", 888);
+    const golds = async () => C.rubyLoad(await d.encode()).map(h => h.v.map(p => C.get(p[1], "gold")));
+    assert.deepStrictEqual(await golds(), [[999, 1], [999, 888]]);
+    C.set(d.root[1].v[0][1], "gold", 5); assert.deepStrictEqual(await golds(), [[5, 1], [5, 888]]); // 改过又改回去
+  }
+
   // MV / MZ：两种外壳，改金钱、物品、等级、变量
   const save = { system: { _versionId: 7 }, party: { _gold: 5, _items: { 1: 2 }, _weapons: {}, _armors: {}, _actors: { "@c": 1, "@a": [1] } }, actors: { _data: { "@c": 2, "@a": [null, { _actorId: 1, _name: "勇者", _level: 1, _classId: 1, _exp: { 1: 0 }, _paramPlus: [0, 0], _skills: [] }] } }, variables: { _data: [0, 3] }, switches: { _data: [] } };
   const files = { "system.json": C.enc(JSON.stringify({ gameTitle: "测试", versionId: 7, currencyUnit: "G", variables: ["", "好感度"], switches: ["", "门"], terms: { params: ["生命"], basic: ["等级", "", "HP", "", "MP", "", "TP"] } })), "items.json": C.enc(JSON.stringify([null, { id: 1, name: "药水", description: "回复" }])), "classes.json": C.enc(JSON.stringify([null, { id: 1, name: "战士", expParams: [30, 20, 30, 30] }])) };
