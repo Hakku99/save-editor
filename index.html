@@ -461,6 +461,15 @@ async function trailing(b) { // zlib 数据后面还跟着别的内容时，返�
   try { for (;;) { const { done, value } = await r.read(); if (done) return null; if (!first.length) first.push(value); } } catch { return first[0] || null; }
 }
 
+/* 有的游戏在存档头里另存一份队伍等数据给读档界面看。打开时两份一模一样的，导出时让存档头跟着内容改 */
+function headerSync([head, body, ...more]) {
+  if (more.length || ![head, body].every(d => isR(d) && d.t === "{")) return () => {};
+  const name = p => p[0] instanceof RSym ? p[0].name : null, dump = v => latin(rubyDump([v]));
+  const real = new Map(body.v.filter(name).map(p => [name(p), p]));
+  const twins = head.v.filter(p => real.has(name(p))).map(p => ({ copy: p, src: real.get(name(p)), was: dump(p[1]) })).filter(t => dump(t.src[1]) === t.was);
+  return () => { for (const t of twins) { const now = dump(t.src[1]); if (now !== t.was) { t.copy[1] = rubyLoad(rubyDump([t.src[1]]))[0]; t.was = now; } } };
+}
+
 /* ---------- 自动识别 ---------- */
 const MAGIC = [["SQLite format 3", "SQLite 数据库"], ["GVAS", "虚幻引擎（GVAS）"], ["UnityFS", "Unity 资源包"], ["RSRC", "Godot 二进制资源"], ["GDEC", "Godot 加密存档"], ["\x00\xbf", "Flash .sol"], ["\x0bLcfSaveData", "RPG Maker 2000/2003"], ["BZh", "BZip2"], ["\x28\xb5\x2f\xfd", "Zstd"], ["\x00\x01\x00\x00\x00\xff\xff\xff\xff", ".NET BinaryFormatter（旧版 Unity）"]];
 async function decode(b, depth = 0) {
@@ -468,8 +477,8 @@ async function decode(b, depth = 0) {
   if (depth > 4) throw new Error("嵌套层数太多");
   const wrapped = async (inner, name, back) => { const d = await decode(inner, depth + 1); return { ...d, label: d.label + "，" + name, encode: async () => back(await d.encode()) }; };
   if (b[0] === 4 && b[1] === 8) {
-    const root = rubyLoad(b), same = rubyDump(root);
-    return { lang: "ruby", root, label: "RPG Maker XP / VX / VX Ace", exact: same.length === b.length && same.every((x, i) => x === b[i]), encode: async () => rubyDump(root) };
+    const root = rubyLoad(b), same = rubyDump(root), sync = headerSync(root);
+    return { lang: "ruby", root, label: "RPG Maker XP / VX / VX Ace", exact: same.length === b.length && same.every((x, i) => x === b[i]), encode: async () => { sync(); return rubyDump(root); } };
   }
   if (b[0] === 0x1f && b[1] === 0x8b) return wrapped(await inflate(b, "gzip"), "GZip 压缩", x => deflate(x, "gzip"));
   if (b[0] === 0x50 && b[1] === 0x4b && b[2] === 3 && b[3] === 4) return renpyDecode(b);
