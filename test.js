@@ -83,6 +83,19 @@ const C = mod.exports, eq = (a, b) => assert(Buffer.from(a).equals(Buffer.from(b
   sk.unshift(1); D.check(sk); assert.deepStrictEqual([D.was(sk, 1).v, D.was(sk, 5).v, D.changed.size], [false, true, 1]); sk.shift(); sk.reverse(); D.check(sk); assert.strictEqual(D.changed.size, 0);
   M.variables._data.push(null, 4); delete M.party._items[1]; const D2 = C.diffOf(B, M); assert.deepStrictEqual([[...D2.changed.get(M.variables._data)], [...D2.changed.get(M.party._items)], D2.changed.size], [["3"], ["1"], 2]);
   const F1 = await J(o0); sk.push(7); C.mergeEdits(B, M, F1); assert.deepStrictEqual([F1.actors._data["@a"][1]._skills["@a"], F1.party._items], [[2, 5, 7], {}]);
+  { // 在游戏文件夹里找存档
+    const cut = re => re.exec(html.replace(/\r\n/g, "\n"))[0];
+    const { readFolder, isSave } = new Function(cut(/const DBFILES = .*/) + cut(/const SAVE = [\s\S]*?(?=const noSave)/) + "const from = f => f;" + cut(/const SKIP = [\s\S]*?(?=\/\* ---- 记住的文件夹)/) + "return { readFolder, isSave };")();
+    for (const n of ["Save01.rvdata2", "file0.rmmzsave", "autosave.rvdata2", "quicksave2.rxdata", "Save_1.rvdata", "SaveFile3.rvdata2", "1-1-LT1.save", "auto-1-LT1.save"]) assert(isSave({ name: n }), n);
+    for (const n of ["Actors.rvdata2", "System.rvdata2", "Map001.rvdata2", "global.rpgsave", "config.rpgsave", "persistent", "savedata.txt"]) assert(!isSave({ name: n }), n);
+    const dir = (name, o) => ({ kind: "directory", name, getDirectoryHandle: async n => { if (!o[n] || o[n] === 1) throw new Error("NotFound"); return dir(n, o[n]); }, values: async function* () { if (o.bad) throw new Error("读不了"); for (const [k, v] of Object.entries(o)) yield v === 1 ? { kind: "file", name: k, getFile: async () => ({ name: k }) } : dir(k, v); } });
+    const names = async (o, tick = () => {}) => (await readFolder(dir("game", o), tick)).map(f => f.name);
+    assert.deepStrictEqual(await names({ Data: { "Actors.rvdata2": 1 }, "Save01.rvdata2": 1, old: { "Save02.rvdata2": 1 } }), ["Save01.rvdata2", "Actors.rvdata2"]); // 固定位置有存档就不往下翻
+    assert.deepStrictEqual(await names({ Data: { "Actors.rvdata2": 1 }, UserData: { slot: { "Save01.rvdata2": 1, "Items.rvdata2": 1 } } }), ["Actors.rvdata2", "Save01.rvdata2"]); // 只有游戏数据时继续找存档，别的数据不混进来
+    assert.deepStrictEqual(await names({ a: { Data: { "Actors.json": 1 } }, img: { "file1.rpgsave": 1 } }), ["Actors.json"]);
+    assert.deepStrictEqual(await names({ Data: { "Actors.rvdata2": 1 }, locked: { bad: 1 } }), ["Actors.rvdata2"]); // 某个子文件夹读不了，名称数据还在
+    await assert.rejects(names({ "x.txt": 1 }, () => { throw new Error("canceled"); }), /canceled/);
+  }
   console.log("通用格式测试通过");
 
   // 真实游戏
